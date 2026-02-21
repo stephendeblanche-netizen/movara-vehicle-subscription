@@ -1,0 +1,168 @@
+import { ScreenContainer } from "@/components/screen-container";
+import { useColors } from "@/hooks/use-colors";
+import { trpc } from "@/lib/trpc";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { router } from "expo-router";
+import { useCallback, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  Text,
+  View,
+  StyleSheet,
+} from "react-native";
+
+const CATEGORY_ICONS: Record<string, string> = {
+  sedan: "🚗",
+  hatchback: "🚙",
+  suv: "🚙",
+  bakkie: "🛻",
+};
+
+export default function VehicleSelectScreen() {
+  const colors = useColors();
+  const vehiclesQuery = trpc.vehicles.list.useQuery();
+  const appQuery = trpc.applications.get.useQuery();
+  const updateMutation = trpc.applications.updateStep.useMutation();
+
+  const app = appQuery.data;
+  const [selectedId, setSelectedId] = useState<number | null>(app?.vehicleId ?? null);
+  const [filter, setFilter] = useState<string>("all");
+
+  const vehicles = vehiclesQuery.data ?? [];
+  const categories = ["all", ...Array.from(new Set(vehicles.map((v) => v.category)))];
+  const filtered = filter === "all" ? vehicles : vehicles.filter((v) => v.category === filter);
+
+  const handleSelect = useCallback(
+    async (vehicleId: number) => {
+      if (!app) return;
+      setSelectedId(vehicleId);
+      try {
+        const vehicle = vehicles.find((v) => v.id === vehicleId);
+        await updateMutation.mutateAsync({
+          applicationId: app.id,
+          step: "vehicle",
+          data: { vehicleId, preferredColour: vehicle?.colour || "" },
+        });
+        router.push("/apply/review" as any);
+      } catch (err) {
+        console.error("Failed to save vehicle:", err);
+      }
+    },
+    [app, vehicles, updateMutation],
+  );
+
+  if (vehiclesQuery.isLoading) {
+    return (
+      <ScreenContainer edges={["left", "right"]}>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  return (
+    <ScreenContainer edges={["left", "right"]}>
+      <View style={{ flex: 1 }}>
+        <View style={styles.stepRow}>
+          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "15" }]}>
+            <Text style={[styles.stepText, { color: colors.accent }]}>Step 4 of 5</Text>
+          </View>
+        </View>
+
+        <FlatList
+          horizontal
+          data={categories}
+          keyExtractor={(item) => item}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+          renderItem={({ item }) => (
+            <Pressable
+              onPress={() => setFilter(item)}
+              style={({ pressed }) => [
+                styles.filterChip,
+                {
+                  backgroundColor: filter === item ? colors.accent : colors.surface,
+                  borderColor: filter === item ? colors.accent : colors.border,
+                },
+                pressed && { opacity: 0.7 },
+              ]}
+            >
+              <Text style={[styles.filterText, { color: filter === item ? "#fff" : colors.foreground }]}>
+                {item === "all" ? "All" : item.charAt(0).toUpperCase() + item.slice(1)}
+              </Text>
+            </Pressable>
+          )}
+        />
+
+        <FlatList
+          data={filtered}
+          keyExtractor={(item) => item.id.toString()}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => {
+            const isSelected = selectedId === item.id;
+            return (
+              <Pressable
+                onPress={() => handleSelect(item.id)}
+                disabled={updateMutation.isPending}
+                style={({ pressed }) => [
+                  styles.vehicleCard,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: isSelected ? colors.accent : colors.border,
+                    borderWidth: isSelected ? 2 : 1,
+                  },
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <View style={styles.vehicleHeader}>
+                  <Text style={styles.vehicleEmoji}>{CATEGORY_ICONS[item.category] || "🚗"}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.vehicleName, { color: colors.foreground }]}>
+                      {item.make} {item.model}
+                    </Text>
+                    <Text style={[styles.vehicleDetails, { color: colors.muted }]}>
+                      {item.year} · {item.colour} · {item.category}
+                    </Text>
+                  </View>
+                  {isSelected && <IconSymbol name="checkmark.circle.fill" size={24} color={colors.accent} />}
+                </View>
+                <Text style={[styles.vehicleDesc, { color: colors.muted }]}>{item.description}</Text>
+                <View style={[styles.priceRow, { borderTopColor: colors.border }]}>
+                  <Text style={[styles.priceLabel, { color: colors.muted }]}>Monthly subscription</Text>
+                  <Text style={[styles.priceAmount, { color: colors.accent }]}>R{Number(item.monthlyRate).toLocaleString()}/mo</Text>
+                </View>
+                <Text style={[styles.includes, { color: colors.muted }]}>
+                  Includes insurance, maintenance & repairs
+                </Text>
+              </Pressable>
+            );
+          }}
+        />
+      </View>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, justifyContent: "center", alignItems: "center" },
+  stepRow: { paddingHorizontal: 20, paddingTop: 12 },
+  stepIndicator: { alignSelf: "flex-start", paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8 },
+  stepText: { fontSize: 13, fontWeight: "700" },
+  filterRow: { paddingHorizontal: 20, paddingVertical: 12, gap: 8 },
+  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
+  filterText: { fontSize: 13, fontWeight: "600" },
+  listContent: { padding: 20, paddingTop: 0, gap: 14 },
+  vehicleCard: { borderRadius: 16, padding: 16 },
+  vehicleHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
+  vehicleEmoji: { fontSize: 32 },
+  vehicleName: { fontSize: 17, fontWeight: "700" },
+  vehicleDetails: { fontSize: 13, marginTop: 2 },
+  vehicleDesc: { fontSize: 13, lineHeight: 20, marginTop: 10 },
+  priceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12, paddingTop: 12, borderTopWidth: 0.5 },
+  priceLabel: { fontSize: 13 },
+  priceAmount: { fontSize: 18, fontWeight: "800" },
+  includes: { fontSize: 11, marginTop: 4 },
+});

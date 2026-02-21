@@ -1,0 +1,116 @@
+import { ScreenContainer } from "@/components/screen-container";
+import { useColors } from "@/hooks/use-colors";
+import { useAuth } from "@/hooks/use-auth";
+import { trpc } from "@/lib/trpc";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { router } from "expo-router";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, View, StyleSheet } from "react-native";
+
+const STEPS = [
+  { icon: "person.fill" as const, title: "Personal Information", desc: "Your name, ID number, and contact details" },
+  { icon: "house.fill" as const, title: "Address Details", desc: "Your current residential address" },
+  { icon: "creditcard.fill" as const, title: "Employment & Income", desc: "Employment status and monthly income" },
+  { icon: "car.fill" as const, title: "Choose a Vehicle", desc: "Select your preferred vehicle" },
+  { icon: "checkmark.circle.fill" as const, title: "Review & Submit", desc: "Review your application and submit" },
+];
+
+export default function ApplyStartScreen() {
+  const colors = useColors();
+  const { isAuthenticated } = useAuth();
+  const [creating, setCreating] = useState(false);
+
+  const applicationQuery = trpc.applications.get.useQuery(undefined, { enabled: isAuthenticated });
+  const createMutation = trpc.applications.create.useMutation();
+
+  const handleStart = useCallback(async () => {
+    setCreating(true);
+    try {
+      const existing = applicationQuery.data;
+      if (existing && existing.status === "draft") {
+        router.push("/apply/personal");
+        return;
+      }
+      await createMutation.mutateAsync();
+      await applicationQuery.refetch();
+      router.push("/apply/personal");
+    } catch (err) {
+      console.error("Failed to create application:", err);
+    } finally {
+      setCreating(false);
+    }
+  }, [applicationQuery, createMutation]);
+
+  return (
+    <ScreenContainer edges={["left", "right"]}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={[styles.banner, { backgroundColor: colors.primary + "10" }]}>
+          <IconSymbol name="car.fill" size={40} color={colors.primary} />
+          <Text style={[styles.bannerTitle, { color: colors.primary }]}>
+            Your road to mobility starts here
+          </Text>
+          <Text style={[styles.bannerSubtitle, { color: colors.muted }]}>
+            Apply for a 36-month vehicle subscription. Insurance, maintenance and repairs are all included in your monthly payment.
+          </Text>
+        </View>
+
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>What you'll need</Text>
+
+        {STEPS.map((step, i) => (
+          <View key={i} style={[styles.stepRow, { borderBottomColor: colors.border }]}>
+            <View style={[styles.stepNumber, { backgroundColor: colors.accent }]}>
+              <Text style={styles.stepNumberText}>{i + 1}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.stepTitle, { color: colors.foreground }]}>{step.title}</Text>
+              <Text style={[styles.stepDesc, { color: colors.muted }]}>{step.desc}</Text>
+            </View>
+          </View>
+        ))}
+
+        <View style={styles.infoBox}>
+          <IconSymbol name="clock.fill" size={18} color={colors.muted} />
+          <Text style={[styles.infoText, { color: colors.muted }]}>
+            This takes about 5 minutes. You can save and continue later.
+          </Text>
+        </View>
+
+        <Pressable
+          onPress={handleStart}
+          disabled={creating}
+          style={({ pressed }) => [
+            styles.startButton,
+            { backgroundColor: colors.accent },
+            pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+            creating && { opacity: 0.6 },
+          ]}
+        >
+          {creating ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.startButtonText}>
+              {applicationQuery.data?.status === "draft" ? "Continue Application" : "Begin Application"}
+            </Text>
+          )}
+        </Pressable>
+      </ScrollView>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrollContent: { padding: 20, gap: 16, paddingBottom: 40 },
+  banner: { borderRadius: 16, padding: 24, alignItems: "center", gap: 12 },
+  bannerTitle: { fontSize: 20, fontWeight: "700", textAlign: "center" },
+  bannerSubtitle: { fontSize: 14, textAlign: "center", lineHeight: 22 },
+  sectionTitle: { fontSize: 18, fontWeight: "700", marginTop: 8 },
+  stepRow: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 14, borderBottomWidth: 0.5 },
+  stepNumber: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  stepNumberText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  stepTitle: { fontSize: 15, fontWeight: "600" },
+  stepDesc: { fontSize: 13, marginTop: 2, lineHeight: 18 },
+  infoBox: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
+  infoText: { fontSize: 13, flex: 1, lineHeight: 18 },
+  startButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", marginTop: 8 },
+  startButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+});

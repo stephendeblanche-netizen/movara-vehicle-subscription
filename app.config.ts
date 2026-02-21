@@ -32,7 +32,7 @@ const env = {
   appSlug: "drivesubscribe",
   // S3 URL of the app logo - set this to the URL returned by generate_image when creating custom logo
   // Leave empty to use the default icon from assets/images/icon.png
-  logoUrl: "",
+  logoUrl: "https://private-us-east-1.manuscdn.com/sessionFile/79pvZr7BSBJ6pybxjfEW7T/sandbox/F426Gq6aNneu3WpJJEWhJf-img-1_1771675274000_na1fn_ZHJpdmVzdWJzY3JpYmUtaWNvbg.png?x-oss-process=image/resize,w_1920,h_1920/format,webp/quality,q_80&Expires=1798761600&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvNzlwdlpyN0JTQko2cHlieGpmRVc3VC9zYW5kYm94L0Y0MjZHcTZhTm5ldTNXcEpKRVdoSmYtaW1nLTFfMTc3MTY3NTI3NDAwMF9uYTFmbl9aSEpwZG1WemRXSnpZM0pwWW1VdGFXTnZiZy5wbmc~eC1vc3MtcHJvY2Vzcz1pbWFnZS9yZXNpemUsd18xOTIwLGhfMTkyMC9mb3JtYXQsd2VicC9xdWFsaXR5LHFfODAiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTg3NjE2MDB9fX1dfQ__&Key-Pair-Id=K2HSFNDJXOU9YS&Signature=VEtkIf~GTqNPNWb7nDXQKUMVtuYRhuJuP08K3b9n8fjDUaF12GACVKAi-YFKVoLHpEBNHWqrOaZawJqdfgXDemsgmsnaNp8aIeUDsbKJoZvW1LabDPUC8o7-cP8jhZzQ7TAv3~yDkTCG3Afis60YYv1aM1AW3Rw9WJudz1melrzDCaxMIEldQ4WI0MNOLmVD7pnpg6~7QobM7Ya0mo7pphclgDfhEN3qrkde2EZlHWEdZjn2SRGfEyM8yQh4tc12DKvYirVjGynhVsUPhz9z0sMIIGzDHKQjq~VZeSpfdGJMlh0pOO82~BEanJfqOCmahiJMOyoj518NpeX5lMIS5w__",
   scheme: schemeFromBundleId,
   iosBundleId: bundleId,
   androidPackage: bundleId,

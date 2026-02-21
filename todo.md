@@ -1,0 +1,91 @@
+# DriveSubscribe — Project TODO
+
+## Branding & Theme
+- [x] Generate app logo (navy blue car/key icon)
+- [x] Update theme colors (navy primary, orange accent)
+- [x] Update app.config.ts with app name and logo URL
+- [x] Update icon files (icon.png, splash-icon.png, favicon.png, android-icon-foreground.png)
+
+## Database Schema
+- [x] Create vehicle_applications table
+- [x] Create subscriptions table
+- [x] Create vehicles table (catalog)
+- [x] Create payments table
+- [x] Create maintenance_requests table
+- [x] Create documents table
+- [x] Create support_tickets table
+- [x] Run db:push migration
+
+## Backend API (tRPC)
+- [x] Applications router (create, get, update step, submit)
+- [x] Subscriptions router (get active subscription)
+- [x] Vehicles router (list available vehicles, get by id)
+- [x] Payments router (list payments)
+- [x] Maintenance router (list, create request)
+- [x] Documents router (list documents)
+- [x] Support router (list, create ticket)
+
+## Navigation & Structure
+- [x] Set up tab navigation (Home, Vehicle, Payments, Maintenance, More)
+- [x] Set up onboarding stack (shown only once)
+- [x] Set up application stack (multi-step form)
+- [x] Add icon mappings to icon-symbol.tsx
+
+## Onboarding & Auth
+- [x] Onboarding screen 1 — value proposition
+- [x] Onboarding screen 2 — what's included
+- [x] Onboarding screen 3 — how it works
+- [x] Login screen with OAuth
+
+## Application Flow
+- [x] Application Start screen
+- [x] Step 1: Personal Information form
+- [x] Step 2: Address Details form
+- [x] Step 3: Employment & Income form
+- [x] Step 4: Vehicle Selection (browse and select)
+- [x] Step 5: Review & Submit
+- [x] Application Submitted confirmation screen
+
+## Dashboard (Home Tab)
+- [x] Subscription status card (active/pending/no subscription)
+- [x] Quick actions row
+- [x] Recent activity feed
+- [x] Subscription progress bar (months of 36)
+- [x] "Apply Now" CTA when no subscription
+
+## My Vehicle Tab
+- [x] Vehicle hero section with emoji and details
+- [x] Vehicle specs (make, model, year, colour, reg)
+- [x] Subscription progress bar
+- [x] What's Included section (insurance, maintenance, roadside, tyres)
+- [x] Empty state when no vehicle
+
+## Payments Tab
+- [x] Payment summary cards (total paid, outstanding)
+- [x] Payment history list with status badges
+- [x] Pull-to-refresh
+- [x] Empty state
+
+## Maintenance Tab
+- [x] Service request list with status badges
+- [x] New service request modal (type selection + description)
+- [x] Request types: scheduled service, repair, tyre, battery, other
+- [x] Pull-to-refresh
+- [x] Empty state
+
+## More Tab
+- [x] Profile section with avatar, name, email
+- [x] Application status info
+- [x] Documents section with list
+- [x] Support section with ticket list
+- [x] New support ticket modal (category, subject, description)
+- [x] Sign out button
+
+## Polish & QA
+- [x] Consistent loading states on all async operations
+- [x] Error handling on all API calls
+- [x] Empty states on all list screens
+- [x] TypeScript errors resolved (0 errors)
+- [x] Unit tests passing (23 tests)
+- [x] Seed vehicle catalog data (15 SA market vehicles)
+- [x] Final checkpoint and delivery
