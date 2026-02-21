@@ -30,10 +30,8 @@ export default function LoginScreen() {
     try {
       const result = await Api.guestLogin();
       if (result) {
-        // On native, store the token in SecureStore
-        if (Platform.OS !== "web") {
-          await Auth.setSessionToken(result.sessionToken);
-        }
+        // Store the session token (works on both web and native now)
+        await Auth.setSessionToken(result.sessionToken);
         // Store user info
         if (result.user) {
           const userInfo: Auth.User = {

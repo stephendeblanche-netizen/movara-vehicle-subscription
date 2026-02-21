@@ -11,12 +11,15 @@ export type User = {
   lastSignedIn: Date;
 };
 
+const WEB_TOKEN_KEY = "app_session_token_web";
+
 export async function getSessionToken(): Promise<string | null> {
   try {
-    // Web platform uses cookie-based auth, no manual token management needed
     if (Platform.OS === "web") {
-      console.log("[Auth] Web platform uses cookie-based auth, skipping token retrieval");
-      return null;
+      // On web, check localStorage for a stored token (used by guest login)
+      const token = window.localStorage.getItem(WEB_TOKEN_KEY);
+      console.log("[Auth] Web: session token from localStorage:", token ? "present" : "missing");
+      return token;
     }
 
     // Use SecureStore for native
@@ -35,9 +38,10 @@ export async function getSessionToken(): Promise<string | null> {
 
 export async function setSessionToken(token: string): Promise<void> {
   try {
-    // Web platform uses cookie-based auth, no manual token management needed
     if (Platform.OS === "web") {
-      console.log("[Auth] Web platform uses cookie-based auth, skipping token storage");
+      // On web, store in localStorage
+      window.localStorage.setItem(WEB_TOKEN_KEY, token);
+      console.log("[Auth] Web: session token stored in localStorage");
       return;
     }
 
@@ -53,9 +57,9 @@ export async function setSessionToken(token: string): Promise<void> {
 
 export async function removeSessionToken(): Promise<void> {
   try {
-    // Web platform uses cookie-based auth, logout is handled by server clearing cookie
     if (Platform.OS === "web") {
-      console.log("[Auth] Web platform uses cookie-based auth, skipping token removal");
+      window.localStorage.removeItem(WEB_TOKEN_KEY);
+      console.log("[Auth] Web: session token removed from localStorage");
       return;
     }
 

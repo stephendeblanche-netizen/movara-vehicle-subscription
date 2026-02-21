@@ -52,9 +52,8 @@ export default function HomeScreen() {
     try {
       const result = await Api.guestLogin();
       if (result) {
-        if (Platform.OS !== "web") {
-          await Auth.setSessionToken(result.sessionToken);
-        }
+        // Store the session token (works on both web and native)
+        await Auth.setSessionToken(result.sessionToken);
         if (result.user) {
           const userInfo: Auth.User = {
             id: result.user.id,
