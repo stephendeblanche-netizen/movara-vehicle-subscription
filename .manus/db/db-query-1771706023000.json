@@ -1,0 +1,100 @@
+{
+  "query": "SELECT id, make, model, monthlyRate FROM vehicles ORDER BY monthlyRate ASC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute SELECT id, make, model, monthlyRate FROM vehicles ORDER BY monthlyRate ASC;",
+  "rows": [
+    {
+      "id": "1",
+      "make": "Toyota",
+      "model": "Corolla Quest",
+      "monthlyRate": "12500.00"
+    },
+    {
+      "id": "2",
+      "make": "Toyota",
+      "model": "Starlet",
+      "monthlyRate": "12700.00"
+    },
+    {
+      "id": "3",
+      "make": "Volkswagen",
+      "model": "Polo Vivo",
+      "monthlyRate": "12900.00"
+    },
+    {
+      "id": "4",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "monthlyRate": "13100.00"
+    },
+    {
+      "id": "5",
+      "make": "Hyundai",
+      "model": "Grand i10",
+      "monthlyRate": "13300.00"
+    },
+    {
+      "id": "6",
+      "make": "Hyundai",
+      "model": "Venue",
+      "monthlyRate": "13500.00"
+    },
+    {
+      "id": "7",
+      "make": "Suzuki",
+      "model": "Swift",
+      "monthlyRate": "13700.00"
+    },
+    {
+      "id": "8",
+      "make": "Suzuki",
+      "model": "Vitara Brezza",
+      "monthlyRate": "13900.00"
+    },
+    {
+      "id": "9",
+      "make": "Nissan",
+      "model": "NP200",
+      "monthlyRate": "14100.00"
+    },
+    {
+      "id": "10",
+      "make": "Toyota",
+      "model": "Hilux 2.4 GD",
+      "monthlyRate": "14300.00"
+    },
+    {
+      "id": "11",
+      "make": "Renault",
+      "model": "Kwid",
+      "monthlyRate": "14500.00"
+    },
+    {
+      "id": "12",
+      "make": "Kia",
+      "model": "Picanto",
+      "monthlyRate": "14700.00"
+    },
+    {
+      "id": "13",
+      "make": "Haval",
+      "model": "Jolion",
+      "monthlyRate": "14900.00"
+    },
+    {
+      "id": "14",
+      "make": "Toyota",
+      "model": "Urban Cruiser",
+      "monthlyRate": "15200.00"
+    },
+    {
+      "id": "15",
+      "make": "Honda",
+      "model": "Fit",
+      "monthlyRate": "15500.00"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmake\tmodel\tmonthlyRate\n1\tToyota\tCorolla Quest\t12500.00\n2\tToyota\tStarlet\t12700.00\n3\tVolkswagen\tPolo Vivo\t12900.00\n4\tVolkswagen\tPolo\t13100.00\n5\tHyundai\tGrand i10\t13300.00\n6\tHyundai\tVenue\t13500.00\n7\tSuzuki\tSwift\t13700.00\n8\tSuzuki\tVitara Brezza\t13900.00\n9\tNissan\tNP200\t14100.00\n10\tToyota\tHilux 2.4 GD\t14300.00\n11\tRenault\tKwid\t14500.00\n12\tKia\tPicanto\t14700.00\n13\tHaval\tJolion\t14900.00\n14\tToyota\tUrban Cruiser\t15200.00\n15\tHonda\tFit\t15500.00\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

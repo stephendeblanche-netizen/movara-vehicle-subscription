@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE vehicles SET monthlyRate = CASE id\n  WHEN 1 THEN 12500.00\n  WHEN 2 THEN 12700.00\n  WHEN 3 THEN 12900.00\n  WHEN 4 THEN 13100.00\n  WHEN 5 THEN 13300.00\n  WHEN 6 THEN 13500.00\n  WHEN 7 THEN 13700.00\n  WHEN 8 THEN 13900.00\n  WHEN 9 THEN 14100.00\n  WHEN 10 THEN 14300.00\n  WHEN 11 THEN 14500.00\n  WHEN 12 THEN 14700.00\n  WHEN 13 THEN 14900.00\n  WHEN 14 THEN 15200.00\n  WHEN 15 THEN 15500.00\n  ELSE monthlyRate\nEND;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute UPDATE vehicles SET monthlyRate = CASE id\n  WHEN 1 THEN 12500.00\n  WHEN 2 THEN 12700.00\n  WHEN 3 THEN 12900.00\n  WHEN 4 THEN 13100.00\n  WHEN 5 THEN 13300.00\n  WHEN 6 THEN 13500.00\n  WHEN 7 THEN 13700.00\n  WHEN 8 THEN 13900.00\n  WHEN 9 THEN 14100.00\n  WHEN 10 THEN 14300.00\n  WHEN 11 THEN 14500.00\n  WHEN 12 THEN 14700.00\n  WHEN 13 THEN 14900.00\n  WHEN 14 THEN 15200.00\n  WHEN 15 THEN 15500.00\n  ELSE monthlyRate\nEND;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 64
+}

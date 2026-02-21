@@ -94,3 +94,4 @@
 - [x] Fix login flow not working
 - [x] Add guest/demo login shortcut to bypass OAuth for testing
 - [x] Fix guest login not working reliably (switched to localStorage token-based auth on web)
+- [x] Update vehicle subscription prices to R12,500 – R15,500 range
