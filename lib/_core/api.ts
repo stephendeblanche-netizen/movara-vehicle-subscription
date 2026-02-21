@@ -141,6 +141,25 @@ export async function getMe(): Promise<{
   }
 }
 
+// Guest/demo login - creates a demo user and establishes session without OAuth
+export async function guestLogin(): Promise<{
+  sessionToken: string;
+  user: any;
+} | null> {
+  try {
+    console.log("[API] guestLogin: logging in as demo user...");
+    const result = await apiCall<{ success: boolean; sessionToken: string; user: any }>(
+      "/api/auth/guest",
+      { method: "POST" },
+    );
+    console.log("[API] guestLogin result:", { success: result.success, hasUser: !!result.user });
+    return { sessionToken: result.sessionToken, user: result.user };
+  } catch (error) {
+    console.error("[API] guestLogin failed:", error);
+    return null;
+  }
+}
+
 // Establish session cookie on the backend (3000-xxx domain)
 // Called after receiving token via postMessage to get a proper Set-Cookie from the backend
 export async function establishSession(token: string): Promise<boolean> {

@@ -80,16 +80,29 @@ export function registerOAuthRoutes(app: Express) {
         expiresInMs: ONE_YEAR_MS,
       });
 
-      const cookieOptions = getSessionCookieOptions(req);
-      res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
-
-      // Redirect to the frontend URL (Expo web on port 8081)
-      // Cookie is set with parent domain so it works across both 3000 and 8081 subdomains
+      // Instead of setting cookie during redirect (which browsers may not store for cross-origin),
+      // redirect to the frontend OAuth callback page with the session token as a URL parameter.
+      // The frontend will then establish the cookie via a proper API call.
       const frontendUrl =
         process.env.EXPO_WEB_PREVIEW_URL ||
         process.env.EXPO_PACKAGER_PROXY_URL ||
         "http://localhost:8081";
-      res.redirect(302, frontendUrl);
+
+      // Encode user info for the frontend
+      const userPayload = {
+        id: (await getUserByOpenId(userInfo.openId!))?.id ?? null,
+        openId: userInfo.openId,
+        name: userInfo.name,
+        email: userInfo.email,
+        loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
+        lastSignedIn: new Date().toISOString(),
+      };
+      const userBase64 = Buffer.from(JSON.stringify(userPayload)).toString("base64");
+
+      const redirectUrl = new URL("/oauth/callback", frontendUrl);
+      redirectUrl.searchParams.set("sessionToken", sessionToken);
+      redirectUrl.searchParams.set("user", userBase64);
+      res.redirect(302, redirectUrl.toString());
     } catch (error) {
       console.error("[OAuth] Callback failed", error);
       res.status(500).json({ error: "OAuth callback failed" });
@@ -137,11 +150,47 @@ export function registerOAuthRoutes(app: Express) {
   // Get current authenticated user - works with both cookie (web) and Bearer token (mobile)
   app.get("/api/auth/me", async (req: Request, res: Response) => {
     try {
+      console.log("[Auth] /api/auth/me cookies:", req.headers.cookie ? req.headers.cookie.substring(0, 100) : "NONE");
+      console.log("[Auth] /api/auth/me auth header:", req.headers.authorization ? "present" : "missing");
       const user = await sdk.authenticateRequest(req);
       res.json({ user: buildUserResponse(user) });
     } catch (error) {
       console.error("[Auth] /api/auth/me failed:", error);
       res.status(401).json({ error: "Not authenticated", user: null });
+    }
+  });
+
+  // Guest/demo login - creates a demo user and establishes session without OAuth
+  app.post("/api/auth/guest", async (req: Request, res: Response) => {
+    try {
+      const guestOpenId = "guest-demo-user";
+      const guestUser = {
+        openId: guestOpenId,
+        name: "Demo User",
+        email: "demo@drivesubscribe.co.za",
+        loginMethod: "guest",
+        platform: "guest",
+      };
+
+      await syncUser(guestUser);
+      const sessionToken = await sdk.createSessionToken(guestOpenId, {
+        name: "Demo User",
+        expiresInMs: ONE_YEAR_MS,
+      });
+
+      // Set cookie
+      const cookieOptions = getSessionCookieOptions(req);
+      res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+
+      const saved = await getUserByOpenId(guestOpenId);
+      res.json({
+        success: true,
+        sessionToken,
+        user: buildUserResponse(saved ?? guestUser as any),
+      });
+    } catch (error) {
+      console.error("[Auth] Guest login failed:", error);
+      res.status(500).json({ error: "Guest login failed" });
     }
   });
 

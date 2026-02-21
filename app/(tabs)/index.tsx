@@ -4,7 +4,7 @@ import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { router } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -13,7 +13,10 @@ import {
   Text,
   View,
   StyleSheet,
+  Platform,
 } from "react-native";
+import * as Api from "@/lib/_core/api";
+import * as Auth from "@/lib/_core/auth";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   active: { label: "Active", color: "#16A34A" },
@@ -28,7 +31,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 
 export default function HomeScreen() {
   const colors = useColors();
-  const { user, isAuthenticated, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, loading: authLoading, refresh } = useAuth();
 
   const subscriptionQuery = trpc.subscriptions.getActive.useQuery(undefined, {
     enabled: isAuthenticated,
@@ -41,6 +44,36 @@ export default function HomeScreen() {
     subscriptionQuery.refetch();
     applicationQuery.refetch();
   }, [subscriptionQuery, applicationQuery]);
+
+  const [guestLoading, setGuestLoading] = useState(false);
+
+  const handleGuestLogin = useCallback(async () => {
+    setGuestLoading(true);
+    try {
+      const result = await Api.guestLogin();
+      if (result) {
+        if (Platform.OS !== "web") {
+          await Auth.setSessionToken(result.sessionToken);
+        }
+        if (result.user) {
+          const userInfo: Auth.User = {
+            id: result.user.id,
+            openId: result.user.openId,
+            name: result.user.name,
+            email: result.user.email,
+            loginMethod: result.user.loginMethod,
+            lastSignedIn: new Date(result.user.lastSignedIn || Date.now()),
+          };
+          await Auth.setUserInfo(userInfo);
+        }
+        refresh();
+      } else {
+        setGuestLoading(false);
+      }
+    } catch {
+      setGuestLoading(false);
+    }
+  }, [refresh]);
 
   if (authLoading) {
     return (
@@ -72,6 +105,22 @@ export default function HomeScreen() {
             ]}
           >
             <Text style={styles.ctaButtonText}>Sign In to Apply</Text>
+          </Pressable>
+          <Pressable
+            onPress={handleGuestLogin}
+            disabled={guestLoading}
+            style={({ pressed }) => [
+              styles.guestButton,
+              { borderColor: colors.border },
+              pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+              guestLoading && { opacity: 0.6 },
+            ]}
+          >
+            {guestLoading ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : (
+              <Text style={[styles.guestButtonText, { color: colors.primary }]}>Continue as Guest (Demo)</Text>
+            )}
           </Pressable>
         </View>
       </ScreenContainer>
@@ -289,4 +338,6 @@ const styles = StyleSheet.create({
   progressBar: { height: 8, borderRadius: 4, overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 4 },
   progressLabel: { fontSize: 13, marginTop: 8 },
+  guestButton: { marginTop: 12, height: 56, paddingHorizontal: 40, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
+  guestButtonText: { fontSize: 17, fontWeight: "700" },
 });

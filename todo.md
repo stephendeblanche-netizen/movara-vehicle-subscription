@@ -89,3 +89,7 @@
 - [x] Unit tests passing (23 tests)
 - [x] Seed vehicle catalog data (15 SA market vehicles)
 - [x] Final checkpoint and delivery
+
+## Bugs
+- [x] Fix login flow not working
+- [x] Add guest/demo login shortcut to bypass OAuth for testing
