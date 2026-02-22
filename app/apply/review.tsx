@@ -56,7 +56,7 @@ export default function ReviewScreen() {
     return (
       <ScreenContainer edges={["left", "right"]}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -98,17 +98,17 @@ export default function ReviewScreen() {
   return (
     <ScreenContainer edges={["left", "right"]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "15" }]}>
+        <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
           <Text style={[styles.stepText, { color: colors.accent }]}>Step 5 of 5 — Review</Text>
         </View>
 
-        <View style={[styles.refBadge, { backgroundColor: colors.primary + "10" }]}>
-          <Text style={[styles.refText, { color: colors.primary }]}>Ref: {app.referenceNumber}</Text>
+        <View style={[styles.refBadge, { backgroundColor: "#243060" }]}>
+          <Text style={[styles.refText, { color: colors.accent }]}>Ref: {app.referenceNumber}</Text>
         </View>
 
         {sections.map((section) => (
           <View key={section.title} style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{section.title}</Text>
+            <Text style={[styles.sectionTitle, { color: colors.accent }]}>{section.title}</Text>
             {section.items.map((item) => (
               <View key={item.label} style={[styles.row, { borderBottomColor: colors.border }]}>
                 <Text style={[styles.rowLabel, { color: colors.muted }]}>{item.label}</Text>
@@ -120,7 +120,7 @@ export default function ReviewScreen() {
 
         {v && (
           <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Selected Vehicle</Text>
+            <Text style={[styles.sectionTitle, { color: colors.accent }]}>Selected Vehicle</Text>
             <View style={styles.vehicleInfo}>
               <Text style={[styles.vehicleName, { color: colors.foreground }]}>
                 {v.make} {v.model}
@@ -135,8 +135,8 @@ export default function ReviewScreen() {
           </View>
         )}
 
-        <View style={[styles.disclaimer, { backgroundColor: colors.primary + "08" }]}>
-          <IconSymbol name="shield.fill" size={18} color={colors.primary} />
+        <View style={[styles.disclaimer, { backgroundColor: colors.accent + "0A" }]}>
+          <IconSymbol name="shield.fill" size={18} color={colors.accent} />
           <Text style={[styles.disclaimerText, { color: colors.muted }]}>
             By submitting, you confirm that all information is accurate. Your application will be reviewed and we'll contact you within 2-3 business days.
           </Text>
@@ -152,7 +152,7 @@ export default function ReviewScreen() {
             submitting && { opacity: 0.6 },
           ]}
         >
-          {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>Submit Application</Text>}
+          {submitting ? <ActivityIndicator color="#1B2444" /> : <Text style={styles.submitButtonText}>Submit Application</Text>}
         </Pressable>
       </ScrollView>
     </ScreenContainer>
@@ -178,5 +178,5 @@ const styles = StyleSheet.create({
   disclaimer: { flexDirection: "row", gap: 12, padding: 16, borderRadius: 12, alignItems: "flex-start" },
   disclaimerText: { fontSize: 13, lineHeight: 20, flex: 1 },
   submitButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  submitButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  submitButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
 });

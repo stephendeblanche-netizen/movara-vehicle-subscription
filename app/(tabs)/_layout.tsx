@@ -22,8 +22,8 @@ export default function TabLayout() {
           paddingTop: 8,
           paddingBottom: bottomPadding,
           height: tabBarHeight,
-          backgroundColor: colors.background,
-          borderTopColor: colors.border,
+          backgroundColor: '#1B2444',
+          borderTopColor: '#2A3358',
           borderTopWidth: 0.5,
         },
       }}

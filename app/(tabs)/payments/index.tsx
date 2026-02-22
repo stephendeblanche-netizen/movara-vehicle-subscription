@@ -16,9 +16,9 @@ import {
 } from "react-native";
 
 const STATUS_STYLE: Record<string, { label: string; bg: string; fg: string }> = {
-  paid: { label: "Paid", bg: "#16A34A20", fg: "#16A34A" },
-  pending: { label: "Due", bg: "#D9770620", fg: "#D97706" },
-  overdue: { label: "Overdue", bg: "#DC262620", fg: "#DC2626" },
+  paid: { label: "Paid", bg: "#4ADE8020", fg: "#4ADE80" },
+  pending: { label: "Due", bg: "#C9A84C20", fg: "#C9A84C" },
+  overdue: { label: "Overdue", bg: "#F8717120", fg: "#F87171" },
 };
 
 export default function PaymentsScreen() {
@@ -39,7 +39,7 @@ export default function PaymentsScreen() {
     return (
       <ScreenContainer className="p-6">
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -78,7 +78,7 @@ export default function PaymentsScreen() {
         data={sections}
         keyExtractor={(item) => item.key}
         contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={paymentsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={paymentsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.accent} />}
         renderItem={({ item }) => {
           if (item.type === "header") {
             return <Text style={[styles.pageTitle, { color: colors.foreground }]}>Payments</Text>;
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
   emptyTitle: { fontSize: 20, fontWeight: "700" },
   ctaBtn: { height: 48, paddingHorizontal: 32, borderRadius: 14, justifyContent: "center", alignItems: "center" },
-  ctaBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  ctaBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
   listContent: { padding: 20, gap: 14 },
   pageTitle: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
   summaryRow: { flexDirection: "row", gap: 12 },

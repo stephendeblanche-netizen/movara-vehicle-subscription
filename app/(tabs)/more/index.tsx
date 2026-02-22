@@ -31,9 +31,9 @@ const SUPPORT_CATEGORIES = [
 ];
 
 const TICKET_STATUS: Record<string, { label: string; bg: string; fg: string }> = {
-  open: { label: "Open", bg: "#D9770620", fg: "#D97706" },
-  in_progress: { label: "In Progress", bg: "#2563EB20", fg: "#2563EB" },
-  resolved: { label: "Resolved", bg: "#16A34A20", fg: "#16A34A" },
+  open: { label: "Open", bg: "#C9A84C20", fg: "#C9A84C" },
+  in_progress: { label: "In Progress", bg: "#5B8DEF20", fg: "#5B8DEF" },
+  resolved: { label: "Resolved", bg: "#4ADE8020", fg: "#4ADE80" },
   closed: { label: "Closed", bg: "#64748B20", fg: "#64748B" },
 };
 
@@ -93,7 +93,7 @@ export default function MoreScreen() {
     return (
       <ScreenContainer className="p-6">
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -126,7 +126,7 @@ export default function MoreScreen() {
     <ScreenContainer>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={ticketsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={ticketsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.accent} />}
       >
         <Text style={[styles.pageTitle, { color: colors.foreground }]}>More</Text>
 
@@ -145,7 +145,7 @@ export default function MoreScreen() {
                 pressed && { opacity: 0.7 },
               ]}
             >
-              <Text style={[styles.tabText, { color: activeSection === tab.key ? "#fff" : colors.foreground }]}>{tab.label}</Text>
+              <Text style={[styles.tabText, { color: activeSection === tab.key ? "#1B2444" : colors.foreground }]}>{tab.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -198,7 +198,7 @@ export default function MoreScreen() {
             ) : (
               docs.map((doc) => (
                 <View key={doc.id} style={[styles.docCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <IconSymbol name="doc.fill" size={24} color={colors.primary} />
+                  <IconSymbol name="doc.fill" size={24} color={colors.accent} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.docName, { color: colors.foreground }]}>{doc.fileName}</Text>
                     <Text style={[styles.docType, { color: colors.muted }]}>
@@ -218,7 +218,7 @@ export default function MoreScreen() {
               onPress={() => setShowSupport(true)}
               style={({ pressed }) => [styles.newTicketBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.9 }]}
             >
-              <IconSymbol name="plus.circle.fill" size={18} color="#fff" />
+              <IconSymbol name="plus.circle.fill" size={18} color="#1B2444" />
               <Text style={styles.newTicketText}>New Support Ticket</Text>
             </Pressable>
 
@@ -317,7 +317,7 @@ export default function MoreScreen() {
                     createTicketMutation.isPending && { opacity: 0.6 },
                   ]}
                 >
-                  {createTicketMutation.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>Submit Ticket</Text>}
+                  {createTicketMutation.isPending ? <ActivityIndicator color="#1B2444" /> : <Text style={styles.submitBtnText}>Submit Ticket</Text>}
                 </Pressable>
               </ScrollView>
             </View>
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
   emptyTitle: { fontSize: 20, fontWeight: "700" },
   ctaBtn: { height: 48, paddingHorizontal: 32, borderRadius: 14, justifyContent: "center", alignItems: "center" },
-  ctaBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  ctaBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
   scrollContent: { padding: 20, gap: 16, paddingBottom: 40 },
   pageTitle: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
   tabRow: { flexDirection: "row", gap: 8 },
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   sectionContent: { gap: 14 },
   profileCard: { borderRadius: 16, padding: 24, borderWidth: 1, alignItems: "center", gap: 8 },
   avatar: { width: 64, height: 64, borderRadius: 32, justifyContent: "center", alignItems: "center" },
-  avatarText: { color: "#fff", fontSize: 26, fontWeight: "800" },
+  avatarText: { color: "#1B2444", fontSize: 26, fontWeight: "800" },
   profileName: { fontSize: 20, fontWeight: "700" },
   profileEmail: { fontSize: 14 },
   infoCard: { borderRadius: 14, padding: 16, borderWidth: 1 },
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   docName: { fontSize: 15, fontWeight: "600" },
   docType: { fontSize: 12, marginTop: 2 },
   newTicketBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 48, borderRadius: 12 },
-  newTicketText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  newTicketText: { color: "#1B2444", fontSize: 15, fontWeight: "700" },
   ticketCard: { borderRadius: 14, padding: 16, borderWidth: 1 },
   ticketHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   ticketSubject: { fontSize: 15, fontWeight: "700", flex: 1, marginRight: 8 },
@@ -379,5 +379,5 @@ const styles = StyleSheet.create({
   input: { height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, fontSize: 16 },
   textArea: { borderRadius: 12, borderWidth: 1, padding: 16, fontSize: 15, minHeight: 100 },
   submitBtn: { height: 52, borderRadius: 14, justifyContent: "center", alignItems: "center", marginTop: 8 },
-  submitBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  submitBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
 });

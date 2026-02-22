@@ -81,14 +81,14 @@ export default function EmploymentScreen() {
 
   const inputStyle = (field: string) => [
     styles.input,
-    { backgroundColor: colors.surface, borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
+    { backgroundColor: "#0F1629", borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
   ];
 
   return (
     <ScreenContainer edges={["left", "right"]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "15" }]}>
+          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
             <Text style={[styles.stepText, { color: colors.accent }]}>Step 3 of 5</Text>
           </View>
 
@@ -103,7 +103,7 @@ export default function EmploymentScreen() {
                     styles.optionCard,
                     {
                       borderColor: form.employmentType === type.value ? colors.accent : colors.border,
-                      backgroundColor: form.employmentType === type.value ? colors.accent + "15" : colors.surface,
+                      backgroundColor: form.employmentType === type.value ? colors.accent + "18" : "#0F1629",
                     },
                     pressed && { opacity: 0.7 },
                   ]}
@@ -161,7 +161,7 @@ export default function EmploymentScreen() {
               updateMutation.isPending && { opacity: 0.6 },
             ]}
           >
-            {updateMutation.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.nextButtonText}>Save & Continue</Text>}
+            {updateMutation.isPending ? <ActivityIndicator color="#1B2444" /> : <Text style={styles.nextButtonText}>Save & Continue</Text>}
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -182,5 +182,5 @@ const styles = StyleSheet.create({
   optionCard: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, borderWidth: 1.5 },
   optionText: { fontSize: 14, fontWeight: "600" },
   nextButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", marginTop: 8 },
-  nextButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  nextButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
 });

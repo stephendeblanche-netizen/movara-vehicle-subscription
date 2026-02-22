@@ -66,7 +66,7 @@ export default function VehicleSelectScreen() {
     return (
       <ScreenContainer edges={["left", "right"]}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -76,7 +76,7 @@ export default function VehicleSelectScreen() {
     <ScreenContainer edges={["left", "right"]}>
       <View style={{ flex: 1 }}>
         <View style={styles.stepRow}>
-          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "15" }]}>
+          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
             <Text style={[styles.stepText, { color: colors.accent }]}>Step 4 of 5</Text>
           </View>
         </View>
@@ -93,13 +93,13 @@ export default function VehicleSelectScreen() {
               style={({ pressed }) => [
                 styles.filterChip,
                 {
-                  backgroundColor: filter === item ? colors.accent : colors.surface,
+                  backgroundColor: filter === item ? colors.accent : "#0F1629",
                   borderColor: filter === item ? colors.accent : colors.border,
                 },
                 pressed && { opacity: 0.7 },
               ]}
             >
-              <Text style={[styles.filterText, { color: filter === item ? "#fff" : colors.foreground }]}>
+              <Text style={[styles.filterText, { color: filter === item ? "#1B2444" : colors.foreground }]}>
                 {item === "all" ? "All" : item.charAt(0).toUpperCase() + item.slice(1)}
               </Text>
             </Pressable>

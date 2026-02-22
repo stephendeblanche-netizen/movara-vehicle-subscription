@@ -55,9 +55,9 @@ export default function ApplyStartScreen() {
   return (
     <ScreenContainer edges={["left", "right"]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.banner, { backgroundColor: colors.primary + "10" }]}>
-          <IconSymbol name="car.fill" size={40} color={colors.primary} />
-          <Text style={[styles.bannerTitle, { color: colors.primary }]}>
+        <View style={[styles.banner, { backgroundColor: colors.accent + "12" }]}>
+          <IconSymbol name="car.fill" size={40} color={colors.accent} />
+          <Text style={[styles.bannerTitle, { color: colors.accent }]}>
             {isResumingDraft ? "Continue Your Application" : "Your road to mobility starts here"}
           </Text>
           <Text style={[styles.bannerSubtitle, { color: colors.muted }]}>
@@ -104,7 +104,7 @@ export default function ApplyStartScreen() {
           ]}
         >
           {creating ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color="#1B2444" />
           ) : (
             <Text style={styles.startButtonText}>
               {isResumingDraft ? "Continue Application" : "Begin Application"}
@@ -126,11 +126,11 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: "700", marginTop: 8 },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 14, borderBottomWidth: 0.5 },
   stepNumber: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  stepNumberText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  stepNumberText: { color: "#1B2444", fontSize: 14, fontWeight: "700" },
   stepTitle: { fontSize: 15, fontWeight: "600" },
   stepDesc: { fontSize: 13, marginTop: 2, lineHeight: 18 },
   infoBox: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
   infoText: { fontSize: 13, flex: 1, lineHeight: 18 },
   startButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", marginTop: 8 },
-  startButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  startButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
 });

@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   refValue: { fontSize: 24, fontWeight: "800", letterSpacing: 2, marginTop: 4 },
   bottom: { paddingBottom: 12, gap: 12 },
   homeButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  homeButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  homeButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
   secondaryButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 2 },
   secondaryButtonText: { fontSize: 17, fontWeight: "700" },
 });

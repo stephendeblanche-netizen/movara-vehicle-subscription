@@ -121,5 +121,5 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotActive: { width: 24 },
   nextBtn: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  nextBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  nextBtnText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
 });

@@ -83,14 +83,14 @@ export default function AddressScreen() {
 
   const inputStyle = (field: string) => [
     styles.input,
-    { backgroundColor: colors.surface, borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
+    { backgroundColor: "#0F1629", borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
   ];
 
   return (
     <ScreenContainer edges={["left", "right"]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "15" }]}>
+          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
             <Text style={[styles.stepText, { color: colors.accent }]}>Step 2 of 5</Text>
           </View>
 
@@ -120,7 +120,7 @@ export default function AddressScreen() {
                   onPress={() => setForm((prev) => ({ ...prev, province: p }))}
                   style={({ pressed }) => [
                     styles.provinceChip,
-                    { borderColor: form.province === p ? colors.accent : colors.border, backgroundColor: form.province === p ? colors.accent + "15" : colors.surface },
+                    { borderColor: form.province === p ? colors.accent : colors.border, backgroundColor: form.province === p ? colors.accent + "18" : "#0F1629" },
                     pressed && { opacity: 0.7 },
                   ]}
                 >
@@ -152,7 +152,7 @@ export default function AddressScreen() {
               updateMutation.isPending && { opacity: 0.6 },
             ]}
           >
-            {updateMutation.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.nextButtonText}>Save & Continue</Text>}
+            {updateMutation.isPending ? <ActivityIndicator color="#1B2444" /> : <Text style={styles.nextButtonText}>Save & Continue</Text>}
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
   provinceChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
   provinceText: { fontSize: 13, fontWeight: "500" },
   nextButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", marginTop: 8 },
-  nextButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  nextButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
 });

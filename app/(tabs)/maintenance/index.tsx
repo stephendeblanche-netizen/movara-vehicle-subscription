@@ -30,9 +30,9 @@ const REQUEST_TYPES = [
 ];
 
 const STATUS_STYLE: Record<string, { label: string; bg: string; fg: string }> = {
-  open: { label: "Open", bg: "#D9770620", fg: "#D97706" },
-  in_progress: { label: "In Progress", bg: "#2563EB20", fg: "#2563EB" },
-  completed: { label: "Completed", bg: "#16A34A20", fg: "#16A34A" },
+  open: { label: "Open", bg: "#C9A84C20", fg: "#C9A84C" },
+  in_progress: { label: "In Progress", bg: "#5B8DEF20", fg: "#5B8DEF" },
+  completed: { label: "Completed", bg: "#4ADE8020", fg: "#4ADE80" },
   cancelled: { label: "Cancelled", bg: "#64748B20", fg: "#64748B" },
 };
 
@@ -75,7 +75,7 @@ export default function MaintenanceScreen() {
     return (
       <ScreenContainer className="p-6">
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -110,7 +110,7 @@ export default function MaintenanceScreen() {
         data={sections}
         keyExtractor={(item) => item.key}
         contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={maintenanceQuery.isFetching} onRefresh={onRefresh} tintColor={colors.primary} />}
+        refreshControl={<RefreshControl refreshing={maintenanceQuery.isFetching} onRefresh={onRefresh} tintColor={colors.accent} />}
         renderItem={({ item }) => {
           if (item.type === "header") {
             return (
@@ -121,7 +121,7 @@ export default function MaintenanceScreen() {
                     onPress={() => setShowModal(true)}
                     style={({ pressed }) => [styles.addBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.9 }]}
                   >
-                    <IconSymbol name="plus.circle.fill" size={18} color="#fff" />
+                    <IconSymbol name="plus.circle.fill" size={18} color="#1B2444" />
                     <Text style={styles.addBtnText}>New Request</Text>
                   </Pressable>
                 )}
@@ -148,8 +148,8 @@ export default function MaintenanceScreen() {
             return (
               <View style={[styles.requestCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <View style={styles.requestHeader}>
-                  <View style={[styles.requestIcon, { backgroundColor: colors.primary + "12" }]}>
-                    <IconSymbol name={typeInfo?.icon || "wrench.fill"} size={20} color={colors.primary} />
+                  <View style={[styles.requestIcon, { backgroundColor: colors.accent + "18" }]}>
+                    <IconSymbol name={typeInfo?.icon || "wrench.fill"} size={20} color={colors.accent} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.requestType, { color: colors.foreground }]}>{typeInfo?.label || r.type}</Text>
@@ -224,7 +224,7 @@ export default function MaintenanceScreen() {
                     createMutation.isPending && { opacity: 0.6 },
                   ]}
                 >
-                  {createMutation.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>Submit Request</Text>}
+                  {createMutation.isPending ? <ActivityIndicator color="#1B2444" /> : <Text style={styles.submitBtnText}>Submit Request</Text>}
                 </Pressable>
               </ScrollView>
             </View>
@@ -239,12 +239,12 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16 },
   emptyTitle: { fontSize: 20, fontWeight: "700" },
   ctaBtn: { height: 48, paddingHorizontal: 32, borderRadius: 14, justifyContent: "center", alignItems: "center" },
-  ctaBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  ctaBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
   listContent: { padding: 20, gap: 14 },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   pageTitle: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
   addBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
-  addBtnText: { color: "#fff", fontSize: 13, fontWeight: "700" },
+  addBtnText: { color: "#1B2444", fontSize: 13, fontWeight: "700" },
   emptyCard: { borderRadius: 16, padding: 32, borderWidth: 1, alignItems: "center", gap: 12 },
   emptyCardTitle: { fontSize: 18, fontWeight: "700" },
   emptyCardDesc: { fontSize: 14, textAlign: "center", lineHeight: 22 },
@@ -268,5 +268,5 @@ const styles = StyleSheet.create({
   typeLabel: { fontSize: 13, fontWeight: "500" },
   textArea: { borderRadius: 12, borderWidth: 1, padding: 16, fontSize: 15, minHeight: 100 },
   submitBtn: { height: 52, borderRadius: 14, justifyContent: "center", alignItems: "center", marginTop: 8 },
-  submitBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  submitBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
 });

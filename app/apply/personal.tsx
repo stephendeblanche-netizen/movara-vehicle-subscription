@@ -85,14 +85,14 @@ export default function PersonalInfoScreen() {
 
   const inputStyle = (field: string) => [
     styles.input,
-    { backgroundColor: colors.surface, borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
+    { backgroundColor: "#0F1629", borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
   ];
 
   return (
     <ScreenContainer edges={["left", "right"]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "15" }]}>
+          <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
             <Text style={[styles.stepText, { color: colors.accent }]}>Step 1 of 5</Text>
           </View>
 
@@ -190,7 +190,7 @@ export default function PersonalInfoScreen() {
             ]}
           >
             {updateMutation.isPending ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color="#1B2444" />
             ) : (
               <Text style={styles.nextButtonText}>Save & Continue</Text>
             )}
@@ -210,5 +210,5 @@ const styles = StyleSheet.create({
   input: { height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, fontSize: 16 },
   errorText: { fontSize: 12, marginTop: 2 },
   nextButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", marginTop: 8 },
-  nextButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  nextButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
 });

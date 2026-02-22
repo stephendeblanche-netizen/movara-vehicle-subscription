@@ -26,7 +26,7 @@ export default function VehicleScreen() {
     return (
       <ScreenContainer className="p-6">
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -100,7 +100,7 @@ export default function VehicleScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={[styles.pageTitle, { color: colors.foreground }]}>My Vehicle</Text>
 
-        <View style={[styles.vehicleHero, { backgroundColor: colors.primary }]}>
+        <View style={[styles.vehicleHero, { backgroundColor: '#243060' }]}>
           <Text style={styles.heroEmoji}>🚗</Text>
           <Text style={styles.heroName}>{sub.assignedMake} {sub.assignedModel}</Text>
           <Text style={styles.heroYear}>{sub.assignedYear} · {sub.assignedColour}</Text>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 20, fontWeight: "700" },
   emptySubtitle: { fontSize: 14, textAlign: "center", lineHeight: 22, paddingHorizontal: 30 },
   ctaBtn: { height: 48, paddingHorizontal: 32, borderRadius: 14, justifyContent: "center", alignItems: "center", marginTop: 8 },
-  ctaBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  ctaBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
   scrollContent: { padding: 20, gap: 16, paddingBottom: 40 },
   pageTitle: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
   vehicleHero: { borderRadius: 20, padding: 24, alignItems: "center", gap: 8 },

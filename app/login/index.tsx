@@ -60,7 +60,7 @@ export default function LoginScreen() {
     return (
       <ScreenContainer edges={["top", "bottom", "left", "right"]}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -80,7 +80,7 @@ export default function LoginScreen() {
             style={styles.logo}
             contentFit="contain"
           />
-          <Text style={[styles.title, { color: colors.foreground }]}>Movara</Text>
+          <Text style={[styles.title, { color: colors.accent }]}>Movara</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
             Powered by Sfera
           </Text>
@@ -113,7 +113,7 @@ export default function LoginScreen() {
             ]}
           >
             {loggingIn ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color="#1B2444" />
             ) : (
               <Text style={styles.loginButtonText}>Sign In to Get Started</Text>
             )}
@@ -124,15 +124,15 @@ export default function LoginScreen() {
             disabled={loggingIn || guestLoading}
             style={({ pressed }) => [
               styles.guestButton,
-              { backgroundColor: colors.surface, borderColor: colors.border },
+              { backgroundColor: 'transparent', borderColor: colors.accent },
               pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
               (loggingIn || guestLoading) && { opacity: 0.6 },
             ]}
           >
             {guestLoading ? (
-              <ActivityIndicator color={colors.primary} />
+              <ActivityIndicator color={colors.accent} />
             ) : (
-              <Text style={[styles.guestButtonText, { color: colors.primary }]}>
+              <Text style={[styles.guestButtonText, { color: colors.accent }]}>
                 Continue as Guest (Demo)
               </Text>
             )}
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   featureText: { fontSize: 15, flex: 1, lineHeight: 22 },
   bottomSection: { paddingBottom: 20, gap: 12 },
   loginButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  loginButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  loginButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
   guestButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
   guestButtonText: { fontSize: 17, fontWeight: "700" },
   termsText: { fontSize: 12, textAlign: "center", lineHeight: 18 },

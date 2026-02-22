@@ -22,15 +22,15 @@ import * as Api from "@/lib/_core/api";
 import * as Auth from "@/lib/_core/auth";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  active: { label: "Active", color: "#16A34A" },
-  pending: { label: "Pending Review", color: "#D97706" },
-  submitted: { label: "Submitted", color: "#D97706" },
-  under_review: { label: "Under Review", color: "#D97706" },
-  draft: { label: "Draft", color: "#64748B" },
-  approved: { label: "Approved", color: "#16A34A" },
-  rejected: { label: "Rejected", color: "#DC2626" },
-  suspended: { label: "Suspended", color: "#DC2626" },
-  cancelled: { label: "Cancelled", color: "#94A3B8" },
+  active: { label: "Active", color: "#4ADE80" },
+  pending: { label: "Pending Review", color: "#C9A84C" },
+  submitted: { label: "Submitted", color: "#C9A84C" },
+  under_review: { label: "Under Review", color: "#C9A84C" },
+  draft: { label: "Draft", color: "#8B92A8" },
+  approved: { label: "Approved", color: "#4ADE80" },
+  rejected: { label: "Rejected", color: "#F87171" },
+  suspended: { label: "Suspended", color: "#F87171" },
+  cancelled: { label: "Cancelled", color: "#64748B" },
 };
 
 export default function HomeScreen() {
@@ -130,7 +130,7 @@ export default function HomeScreen() {
     return (
       <ScreenContainer>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenContainer>
     );
@@ -145,8 +145,9 @@ export default function HomeScreen() {
             style={styles.heroLogo}
             contentFit="contain"
           />
-          <Text style={[styles.heroTitle, { color: colors.foreground }]}>Movara</Text>
-          <Text style={[styles.heroSubtitle, { color: colors.muted }]}>
+          <Text style={[styles.heroTitle, { color: colors.accent }]}>Movara</Text>
+          <Text style={[styles.heroPowered, { color: colors.muted }]}>Powered by Sfera</Text>
+          <Text style={[styles.heroSubtitle, { color: colors.foreground }]}>
             Your road to mobility starts here. Insurance, maintenance and repairs all included in your monthly subscription.
           </Text>
           <Pressable
@@ -164,15 +165,15 @@ export default function HomeScreen() {
             disabled={guestLoading}
             style={({ pressed }) => [
               styles.guestButton,
-              { borderColor: colors.border },
+              { borderColor: colors.accent },
               pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
               guestLoading && { opacity: 0.6 },
             ]}
           >
             {guestLoading ? (
-              <ActivityIndicator color={colors.primary} />
+              <ActivityIndicator color={colors.accent} />
             ) : (
-              <Text style={[styles.guestButtonText, { color: colors.primary }]}>Continue as Guest (Demo)</Text>
+              <Text style={[styles.guestButtonText, { color: colors.accent }]}>Continue as Guest (Demo)</Text>
             )}
           </Pressable>
         </View>
@@ -214,14 +215,23 @@ export default function HomeScreen() {
         keyExtractor={(item) => item.key}
         contentContainerStyle={styles.listContent}
         refreshControl={
-          <RefreshControl refreshing={applicationsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.primary} />
+          <RefreshControl refreshing={applicationsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.accent} />
         }
         renderItem={({ item }) => {
           if (item.key === "header") {
             return (
               <View style={styles.header}>
-                <Text style={[styles.greeting, { color: colors.muted }]}>Welcome back,</Text>
-                <Text style={[styles.userName, { color: colors.foreground }]}>{user?.name || "Subscriber"}</Text>
+                <View style={styles.headerRow}>
+                  <View>
+                    <Text style={[styles.greeting, { color: colors.muted }]}>Welcome back,</Text>
+                    <Text style={[styles.userName, { color: colors.foreground }]}>{user?.name || "Subscriber"}</Text>
+                  </View>
+                  <Image
+                    source={require("@/assets/images/icon.png")}
+                    style={styles.headerLogo}
+                    contentFit="contain"
+                  />
+                </View>
               </View>
             );
           }
@@ -233,27 +243,27 @@ export default function HomeScreen() {
                 onPress={() => router.push("/(tabs)/vehicle" as any)}
                 style={({ pressed }) => [
                   styles.subscriptionCard,
-                  { backgroundColor: colors.primary, borderColor: colors.primary },
+                  { backgroundColor: "#243060", borderColor: colors.accent + "40" },
                   pressed && { opacity: 0.9 },
                 ]}
               >
                 <View style={styles.subCardHeader}>
-                  <Text style={styles.subCardTitle}>
+                  <Text style={[styles.subCardTitle, { color: colors.accent }]}>
                     {sub!.assignedMake} {sub!.assignedModel}
                   </Text>
-                  <View style={[styles.statusBadge, { backgroundColor: statusInfo.color + "30" }]}>
-                    <Text style={[styles.statusText, { color: "#fff" }]}>{statusInfo.label}</Text>
+                  <View style={[styles.statusBadge, { backgroundColor: statusInfo.color + "25" }]}>
+                    <Text style={[styles.statusText, { color: statusInfo.color }]}>{statusInfo.label}</Text>
                   </View>
                 </View>
                 <Text style={styles.subCardYear}>{sub!.assignedYear} · {sub!.assignedColour}</Text>
                 <View style={styles.subCardFooter}>
                   <View>
                     <Text style={styles.subCardLabel}>Monthly Payment</Text>
-                    <Text style={styles.subCardAmount}>R{Number(sub!.monthlyPayment).toLocaleString()}</Text>
+                    <Text style={[styles.subCardAmount, { color: colors.accent }]}>R{Number(sub!.monthlyPayment).toLocaleString()}</Text>
                   </View>
                   <View style={{ alignItems: "flex-end" }}>
                     <Text style={styles.subCardLabel}>Next Payment</Text>
-                    <Text style={styles.subCardAmount}>
+                    <Text style={[styles.subCardAmount, { color: colors.accent }]}>
                       {sub!.nextPaymentDate ? new Date(sub!.nextPaymentDate).toLocaleDateString("en-ZA", { day: "numeric", month: "short" }) : "—"}
                     </Text>
                   </View>
@@ -272,7 +282,7 @@ export default function HomeScreen() {
               <View style={[styles.applicationCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <View style={styles.subCardHeader}>
                   <Text style={[styles.appCardTitle, { color: colors.foreground }]}>Application</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: statusInfo.color + "15" }]}>
+                  <View style={[styles.statusBadge, { backgroundColor: statusInfo.color + "20" }]}>
                     <Text style={[styles.statusText, { color: statusInfo.color }]}>{statusInfo.label}</Text>
                   </View>
                 </View>
@@ -333,7 +343,7 @@ export default function HomeScreen() {
                   pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
                 ]}
               >
-                <IconSymbol name="car.fill" size={32} color="#fff" />
+                <IconSymbol name="car.fill" size={32} color="#1B2444" />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.applyTitle}>
                     {activeApplications.length > 0 ? "New Application" : "Apply for a Vehicle"}
@@ -344,7 +354,7 @@ export default function HomeScreen() {
                       : "Get on the road in 3 easy steps"}
                   </Text>
                 </View>
-                <IconSymbol name="chevron.right" size={20} color="#fff" />
+                <IconSymbol name="chevron.right" size={20} color="#1B2444" />
               </Pressable>
             );
           }
@@ -362,8 +372,8 @@ export default function HomeScreen() {
                       pressed && { opacity: 0.7 },
                     ]}
                   >
-                    <View style={[styles.quickActionIcon, { backgroundColor: colors.primary + "12" }]}>
-                      <IconSymbol name={action.icon} size={22} color={colors.primary} />
+                    <View style={[styles.quickActionIcon, { backgroundColor: colors.accent + "18" }]}>
+                      <IconSymbol name={action.icon} size={22} color={colors.accent} />
                     </View>
                     <Text style={[styles.quickActionLabel, { color: colors.foreground }]}>{action.label}</Text>
                   </Pressable>
@@ -400,8 +410,8 @@ export default function HomeScreen() {
               <View style={[styles.cancelledCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <View style={styles.subCardHeader}>
                   <Text style={[styles.cancelledTitle, { color: colors.muted }]}>Application</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: "#94A3B815" }]}>
-                    <Text style={[styles.statusText, { color: "#94A3B8" }]}>Cancelled</Text>
+                  <View style={[styles.statusBadge, { backgroundColor: "#64748B20" }]}>
+                    <Text style={[styles.statusText, { color: "#64748B" }]}>Cancelled</Text>
                   </View>
                 </View>
                 <Text style={[styles.cancelledRef, { color: colors.muted }]}>Ref: {appData.referenceNumber}</Text>
@@ -424,7 +434,7 @@ export default function HomeScreen() {
           style={styles.modalOverlay}
           onPress={() => !cancelling && setCancelTarget(null)}
         >
-          <Pressable style={[styles.modalContent, { backgroundColor: colors.surface }]} onPress={() => {}}>
+          <Pressable style={[styles.modalContent, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => {}}>
             <IconSymbol name="xmark.circle.fill" size={48} color={colors.error} />
             <Text style={[styles.modalTitle, { color: colors.foreground }]}>Cancel Application?</Text>
             <Text style={[styles.modalMessage, { color: colors.muted }]}>
@@ -469,21 +479,24 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   heroLogo: { width: 120, height: 120, borderRadius: 24, marginBottom: 24 },
-  heroTitle: { fontSize: 32, fontWeight: "800", letterSpacing: -0.5 },
-  heroSubtitle: { fontSize: 16, textAlign: "center", marginTop: 12, lineHeight: 24, paddingHorizontal: 20 },
+  heroTitle: { fontSize: 36, fontWeight: "800", letterSpacing: 1 },
+  heroPowered: { fontSize: 14, marginTop: 4, letterSpacing: 0.5 },
+  heroSubtitle: { fontSize: 15, textAlign: "center", marginTop: 16, lineHeight: 24, paddingHorizontal: 20 },
   ctaButton: { marginTop: 32, height: 56, paddingHorizontal: 40, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  ctaButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  ctaButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
   listContent: { padding: 20, gap: 16, paddingBottom: 40 },
   header: { marginBottom: 4 },
+  headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  headerLogo: { width: 40, height: 40, borderRadius: 10 },
   greeting: { fontSize: 15 },
   userName: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5, marginTop: 2 },
   subscriptionCard: { borderRadius: 20, padding: 20, borderWidth: 1 },
   subCardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  subCardTitle: { fontSize: 20, fontWeight: "700", color: "#fff" },
-  subCardYear: { fontSize: 14, color: "rgba(255,255,255,0.7)", marginTop: 4 },
+  subCardTitle: { fontSize: 20, fontWeight: "700" },
+  subCardYear: { fontSize: 14, color: "rgba(255,255,255,0.6)", marginTop: 4 },
   subCardFooter: { flexDirection: "row", justifyContent: "space-between", marginTop: 20 },
-  subCardLabel: { fontSize: 12, color: "rgba(255,255,255,0.6)" },
-  subCardAmount: { fontSize: 18, fontWeight: "700", color: "#fff", marginTop: 2 },
+  subCardLabel: { fontSize: 12, color: "rgba(255,255,255,0.5)" },
+  subCardAmount: { fontSize: 18, fontWeight: "700", marginTop: 2 },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   statusText: { fontSize: 12, fontWeight: "600" },
   applicationCard: { borderRadius: 16, padding: 20, borderWidth: 1 },
@@ -493,12 +506,12 @@ const styles = StyleSheet.create({
   appCardCta: { fontSize: 14, fontWeight: "600", marginTop: 8, lineHeight: 20 },
   appCardActions: { flexDirection: "row", gap: 10, marginTop: 14 },
   appActionBtn: { flex: 1, height: 42, borderRadius: 12, justifyContent: "center", alignItems: "center" },
-  appActionBtnText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  appActionBtnText: { color: "#1B2444", fontSize: 15, fontWeight: "700" },
   appCancelBtn: { height: 42, paddingHorizontal: 20, borderRadius: 12, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
   appCancelBtnText: { fontSize: 15, fontWeight: "700" },
   applyCard: { borderRadius: 16, padding: 20, flexDirection: "row", alignItems: "center", gap: 16 },
-  applyTitle: { fontSize: 18, fontWeight: "700", color: "#fff" },
-  applySubtitle: { fontSize: 13, color: "rgba(255,255,255,0.8)", marginTop: 2 },
+  applyTitle: { fontSize: 18, fontWeight: "700", color: "#1B2444" },
+  applySubtitle: { fontSize: 13, color: "rgba(27,36,68,0.7)", marginTop: 2 },
   quickActionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   quickAction: { width: "47%", borderRadius: 14, padding: 16, borderWidth: 1, alignItems: "center", gap: 10 },
   quickActionIcon: { width: 44, height: 44, borderRadius: 12, justifyContent: "center", alignItems: "center" },
@@ -514,8 +527,8 @@ const styles = StyleSheet.create({
   cancelledRef: { fontSize: 12, marginTop: 2 },
   guestButton: { marginTop: 12, height: 56, paddingHorizontal: 40, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
   guestButtonText: { fontSize: 17, fontWeight: "700" },
-  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center", padding: 24 },
-  modalContent: { borderRadius: 20, padding: 28, alignItems: "center", gap: 12, width: "100%", maxWidth: 360, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 8 },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center", alignItems: "center", padding: 24 },
+  modalContent: { borderRadius: 20, padding: 28, alignItems: "center", gap: 12, width: "100%", maxWidth: 360, borderWidth: 1, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 },
   modalTitle: { fontSize: 20, fontWeight: "700", marginTop: 4 },
   modalMessage: { fontSize: 15, textAlign: "center", lineHeight: 22 },
   modalActions: { flexDirection: "column", gap: 10, width: "100%", marginTop: 8 },

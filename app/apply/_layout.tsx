@@ -8,9 +8,10 @@ export default function ApplyLayout() {
       screenOptions={{
         headerShown: true,
         headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.foreground,
+        headerTintColor: colors.accent,
         headerShadowVisible: false,
         headerBackTitle: "Back",
+        headerTitleStyle: { color: colors.foreground },
       }}
     >
       <Stack.Screen name="index" options={{ title: "Apply for a Vehicle" }} />
