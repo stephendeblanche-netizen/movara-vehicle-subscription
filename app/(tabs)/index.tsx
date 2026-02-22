@@ -8,6 +8,7 @@ import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -28,23 +29,26 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   approved: { label: "Approved", color: "#16A34A" },
   rejected: { label: "Rejected", color: "#DC2626" },
   suspended: { label: "Suspended", color: "#DC2626" },
+  cancelled: { label: "Cancelled", color: "#94A3B8" },
 };
 
 export default function HomeScreen() {
   const colors = useColors();
   const { user, isAuthenticated, loading: authLoading, refresh } = useAuth();
+  const utils = trpc.useUtils();
 
   const subscriptionQuery = trpc.subscriptions.getActive.useQuery(undefined, {
     enabled: isAuthenticated,
   });
-  const applicationQuery = trpc.applications.get.useQuery(undefined, {
+  const applicationsQuery = trpc.applications.listAll.useQuery(undefined, {
     enabled: isAuthenticated,
   });
+  const cancelMutation = trpc.applications.cancel.useMutation();
 
   const onRefresh = useCallback(() => {
     subscriptionQuery.refetch();
-    applicationQuery.refetch();
-  }, [subscriptionQuery, applicationQuery]);
+    applicationsQuery.refetch();
+  }, [subscriptionQuery, applicationsQuery]);
 
   const [guestLoading, setGuestLoading] = useState(false);
 
@@ -53,7 +57,6 @@ export default function HomeScreen() {
     try {
       const result = await Api.guestLogin();
       if (result) {
-        // Store the session token (works on both web and native)
         await Auth.setSessionToken(result.sessionToken);
         if (result.user) {
           const userInfo: Auth.User = {
@@ -74,6 +77,32 @@ export default function HomeScreen() {
       setGuestLoading(false);
     }
   }, [refresh]);
+
+  const handleCancel = useCallback(
+    (appId: number, refNumber: string) => {
+      Alert.alert(
+        "Cancel Application",
+        `Are you sure you want to cancel application ${refNumber}? This action cannot be undone.`,
+        [
+          { text: "Keep Application", style: "cancel" },
+          {
+            text: "Cancel Application",
+            style: "destructive",
+            onPress: async () => {
+              try {
+                await cancelMutation.mutateAsync({ applicationId: appId });
+                utils.applications.listAll.invalidate();
+                Alert.alert("Cancelled", "Your application has been cancelled.");
+              } catch (e: any) {
+                Alert.alert("Error", e.message || "Failed to cancel application.");
+              }
+            },
+          },
+        ]
+      );
+    },
+    [cancelMutation, utils]
+  );
 
   if (authLoading) {
     return (
@@ -130,9 +159,9 @@ export default function HomeScreen() {
   }
 
   const sub = subscriptionQuery.data;
-  const app = applicationQuery.data;
+  const applications = applicationsQuery.data ?? [];
+  const activeApplications = applications.filter((a) => a.status !== "cancelled");
   const hasSubscription = !!sub;
-  const hasApplication = !!app;
 
   const quickActions = [
     { icon: "creditcard.fill" as const, label: "Payments", route: "/(tabs)/payments" },
@@ -148,10 +177,12 @@ export default function HomeScreen() {
   const sections = [
     { key: "header" },
     ...(hasSubscription ? [{ key: "subscription" }] : []),
-    ...(hasApplication && !hasSubscription ? [{ key: "application" }] : []),
-    ...(!hasApplication && !hasSubscription ? [{ key: "apply_cta" }] : []),
+    ...activeApplications.map((a) => ({ key: `app_${a.id}`, appData: a })),
+    { key: "new_application" },
     { key: "quick_actions" },
     ...(hasSubscription ? [{ key: "progress" }] : []),
+    ...(applications.filter((a) => a.status === "cancelled").length > 0 ? [{ key: "cancelled_header" }] : []),
+    ...applications.filter((a) => a.status === "cancelled").map((a) => ({ key: `cancelled_${a.id}`, appData: a })),
   ];
 
   return (
@@ -161,7 +192,7 @@ export default function HomeScreen() {
         keyExtractor={(item) => item.key}
         contentContainerStyle={styles.listContent}
         refreshControl={
-          <RefreshControl refreshing={subscriptionQuery.isFetching} onRefresh={onRefresh} tintColor={colors.primary} />
+          <RefreshControl refreshing={applicationsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.primary} />
         }
         renderItem={({ item }) => {
           if (item.key === "header") {
@@ -209,37 +240,68 @@ export default function HomeScreen() {
             );
           }
 
-          if (item.key === "application") {
-            const statusInfo = STATUS_LABELS[app!.status] || { label: app!.status, color: colors.muted };
+          // Active application cards (draft, submitted, under_review, approved, rejected)
+          if (item.key.startsWith("app_") && (item as any).appData) {
+            const appData = (item as any).appData;
+            const statusInfo = STATUS_LABELS[appData.status] || { label: appData.status, color: colors.muted };
+            const canCancel = ["draft", "submitted", "under_review"].includes(appData.status);
+            const canResume = appData.status === "draft";
             return (
-              <Pressable
-                onPress={() => {
-                  if (app!.status === "draft") router.push("/apply");
-                }}
-                style={({ pressed }) => [
-                  styles.applicationCard,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                  pressed && { opacity: 0.9 },
-                ]}
-              >
+              <View style={[styles.applicationCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <View style={styles.subCardHeader}>
-                  <Text style={[styles.appCardTitle, { color: colors.foreground }]}>Your Application</Text>
+                  <Text style={[styles.appCardTitle, { color: colors.foreground }]}>Application</Text>
                   <View style={[styles.statusBadge, { backgroundColor: statusInfo.color + "15" }]}>
                     <Text style={[styles.statusText, { color: statusInfo.color }]}>{statusInfo.label}</Text>
                   </View>
                 </View>
-                <Text style={[styles.appCardRef, { color: colors.muted }]}>Ref: {app!.referenceNumber}</Text>
-                {app!.status === "draft" && (
-                  <Text style={[styles.appCardCta, { color: colors.accent }]}>Tap to continue your application →</Text>
+                <Text style={[styles.appCardRef, { color: colors.muted }]}>Ref: {appData.referenceNumber}</Text>
+                {appData.vehicleId && appData.firstName && (
+                  <Text style={[styles.appCardDetail, { color: colors.foreground }]}>
+                    {appData.firstName} {appData.lastName}
+                  </Text>
                 )}
-                {app!.status === "submitted" && (
+                {appData.status === "submitted" && (
                   <Text style={[styles.appCardCta, { color: colors.muted }]}>We're reviewing your application. We'll be in touch soon.</Text>
                 )}
-              </Pressable>
+                {appData.status === "approved" && (
+                  <Text style={[styles.appCardCta, { color: colors.success }]}>Congratulations! Your application has been approved.</Text>
+                )}
+                {appData.status === "rejected" && (
+                  <Text style={[styles.appCardCta, { color: colors.error }]}>Unfortunately your application was not approved.</Text>
+                )}
+                <View style={styles.appCardActions}>
+                  {canResume && (
+                    <Pressable
+                      onPress={() => router.push(`/apply?applicationId=${appData.id}` as any)}
+                      style={({ pressed }) => [
+                        styles.appActionBtn,
+                        { backgroundColor: colors.accent },
+                        pressed && { opacity: 0.9 },
+                      ]}
+                    >
+                      <Text style={styles.appActionBtnText}>Continue</Text>
+                    </Pressable>
+                  )}
+                  {canCancel && (
+                    <Pressable
+                      onPress={() => handleCancel(appData.id, appData.referenceNumber)}
+                      disabled={cancelMutation.isPending}
+                      style={({ pressed }) => [
+                        styles.appCancelBtn,
+                        { borderColor: colors.error },
+                        pressed && { opacity: 0.7 },
+                        cancelMutation.isPending && { opacity: 0.5 },
+                      ]}
+                    >
+                      <Text style={[styles.appCancelBtnText, { color: colors.error }]}>Cancel</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </View>
             );
           }
 
-          if (item.key === "apply_cta") {
+          if (item.key === "new_application") {
             return (
               <Pressable
                 onPress={() => router.push("/apply")}
@@ -251,8 +313,14 @@ export default function HomeScreen() {
               >
                 <IconSymbol name="car.fill" size={32} color="#fff" />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.applyTitle}>Apply for a Vehicle</Text>
-                  <Text style={styles.applySubtitle}>Get on the road in 3 easy steps</Text>
+                  <Text style={styles.applyTitle}>
+                    {activeApplications.length > 0 ? "New Application" : "Apply for a Vehicle"}
+                  </Text>
+                  <Text style={styles.applySubtitle}>
+                    {activeApplications.length > 0
+                      ? "Start another vehicle application"
+                      : "Get on the road in 3 easy steps"}
+                  </Text>
                 </View>
                 <IconSymbol name="chevron.right" size={20} color="#fff" />
               </Pressable>
@@ -297,6 +365,28 @@ export default function HomeScreen() {
             );
           }
 
+          if (item.key === "cancelled_header") {
+            return (
+              <Text style={[styles.sectionHeader, { color: colors.muted }]}>Cancelled Applications</Text>
+            );
+          }
+
+          // Cancelled application cards
+          if (item.key.startsWith("cancelled_") && (item as any).appData) {
+            const appData = (item as any).appData;
+            return (
+              <View style={[styles.cancelledCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={styles.subCardHeader}>
+                  <Text style={[styles.cancelledTitle, { color: colors.muted }]}>Application</Text>
+                  <View style={[styles.statusBadge, { backgroundColor: "#94A3B815" }]}>
+                    <Text style={[styles.statusText, { color: "#94A3B8" }]}>Cancelled</Text>
+                  </View>
+                </View>
+                <Text style={[styles.cancelledRef, { color: colors.muted }]}>Ref: {appData.referenceNumber}</Text>
+              </View>
+            );
+          }
+
           return null;
         }}
       />
@@ -306,13 +396,12 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  heroIcon: { width: 96, height: 96, borderRadius: 24, justifyContent: "center", alignItems: "center", marginBottom: 24 },
   heroLogo: { width: 120, height: 120, borderRadius: 24, marginBottom: 24 },
   heroTitle: { fontSize: 32, fontWeight: "800", letterSpacing: -0.5 },
   heroSubtitle: { fontSize: 16, textAlign: "center", marginTop: 12, lineHeight: 24, paddingHorizontal: 20 },
   ctaButton: { marginTop: 32, height: 56, paddingHorizontal: 40, borderRadius: 16, justifyContent: "center", alignItems: "center" },
   ctaButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
-  listContent: { padding: 20, gap: 16 },
+  listContent: { padding: 20, gap: 16, paddingBottom: 40 },
   header: { marginBottom: 4 },
   greeting: { fontSize: 15 },
   userName: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5, marginTop: 2 },
@@ -328,7 +417,13 @@ const styles = StyleSheet.create({
   applicationCard: { borderRadius: 16, padding: 20, borderWidth: 1 },
   appCardTitle: { fontSize: 18, fontWeight: "700" },
   appCardRef: { fontSize: 13, marginTop: 4 },
-  appCardCta: { fontSize: 14, fontWeight: "600", marginTop: 12 },
+  appCardDetail: { fontSize: 14, fontWeight: "500", marginTop: 6 },
+  appCardCta: { fontSize: 14, fontWeight: "600", marginTop: 8, lineHeight: 20 },
+  appCardActions: { flexDirection: "row", gap: 10, marginTop: 14 },
+  appActionBtn: { flex: 1, height: 42, borderRadius: 12, justifyContent: "center", alignItems: "center" },
+  appActionBtnText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  appCancelBtn: { height: 42, paddingHorizontal: 20, borderRadius: 12, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
+  appCancelBtnText: { fontSize: 15, fontWeight: "700" },
   applyCard: { borderRadius: 16, padding: 20, flexDirection: "row", alignItems: "center", gap: 16 },
   applyTitle: { fontSize: 18, fontWeight: "700", color: "#fff" },
   applySubtitle: { fontSize: 13, color: "rgba(255,255,255,0.8)", marginTop: 2 },
@@ -341,6 +436,10 @@ const styles = StyleSheet.create({
   progressBar: { height: 8, borderRadius: 4, overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 4 },
   progressLabel: { fontSize: 13, marginTop: 8 },
+  sectionHeader: { fontSize: 14, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5, marginTop: 8 },
+  cancelledCard: { borderRadius: 14, padding: 16, borderWidth: 1, opacity: 0.6 },
+  cancelledTitle: { fontSize: 16, fontWeight: "600" },
+  cancelledRef: { fontSize: 12, marginTop: 2 },
   guestButton: { marginTop: 12, height: 56, paddingHorizontal: 40, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
   guestButtonText: { fontSize: 17, fontWeight: "700" },
 });

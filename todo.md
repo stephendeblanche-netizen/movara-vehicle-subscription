@@ -97,3 +97,8 @@
 - [x] Update vehicle subscription prices to R12,500 – R15,500 range
 - [x] Fix preview mode stuck on "Loading preview, please wait..." (server restart resolved it)
 - [x] Rebrand app to Movara (Powered by Sfera) — update app name, logo, theme colors, and all UI references
+- [x] Support multiple simultaneous applications per user
+- [x] Add application cancellation functionality
+- [x] Show list of all applications on home screen
+- [x] Allow starting a new application when others exist
+- [x] Update apply flow to work with specific application ID

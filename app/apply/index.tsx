@@ -3,7 +3,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useAuth } from "@/hooks/use-auth";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View, StyleSheet } from "react-native";
 
@@ -18,28 +18,39 @@ const STEPS = [
 export default function ApplyStartScreen() {
   const colors = useColors();
   const { isAuthenticated } = useAuth();
+  const params = useLocalSearchParams<{ applicationId?: string }>();
   const [creating, setCreating] = useState(false);
 
-  const applicationQuery = trpc.applications.get.useQuery(undefined, { enabled: isAuthenticated });
+  // If we have an applicationId, we're resuming an existing draft
+  const existingAppId = params.applicationId ? Number(params.applicationId) : undefined;
+
+  const existingAppQuery = trpc.applications.getById.useQuery(
+    { id: existingAppId! },
+    { enabled: isAuthenticated && !!existingAppId }
+  );
   const createMutation = trpc.applications.create.useMutation();
+  const utils = trpc.useUtils();
+
+  const isResumingDraft = existingAppQuery.data?.status === "draft";
 
   const handleStart = useCallback(async () => {
     setCreating(true);
     try {
-      const existing = applicationQuery.data;
-      if (existing && existing.status === "draft") {
-        router.push("/apply/personal");
+      if (existingAppId && isResumingDraft) {
+        // Resume existing draft
+        router.push(`/apply/personal?applicationId=${existingAppId}` as any);
         return;
       }
-      await createMutation.mutateAsync();
-      await applicationQuery.refetch();
-      router.push("/apply/personal");
+      // Create a brand new application
+      const result = await createMutation.mutateAsync();
+      utils.applications.listAll.invalidate();
+      router.push(`/apply/personal?applicationId=${result.id}` as any);
     } catch (err) {
       console.error("Failed to create application:", err);
     } finally {
       setCreating(false);
     }
-  }, [applicationQuery, createMutation]);
+  }, [existingAppId, isResumingDraft, createMutation, utils]);
 
   return (
     <ScreenContainer edges={["left", "right"]}>
@@ -47,11 +58,18 @@ export default function ApplyStartScreen() {
         <View style={[styles.banner, { backgroundColor: colors.primary + "10" }]}>
           <IconSymbol name="car.fill" size={40} color={colors.primary} />
           <Text style={[styles.bannerTitle, { color: colors.primary }]}>
-            Your road to mobility starts here
+            {isResumingDraft ? "Continue Your Application" : "Your road to mobility starts here"}
           </Text>
           <Text style={[styles.bannerSubtitle, { color: colors.muted }]}>
             Apply for a 36-month vehicle subscription. Insurance, maintenance and repairs are all included in your monthly payment.
           </Text>
+          {isResumingDraft && existingAppQuery.data && (
+            <View style={[styles.refBadge, { backgroundColor: colors.accent + "20" }]}>
+              <Text style={[styles.refBadgeText, { color: colors.accent }]}>
+                Ref: {existingAppQuery.data.referenceNumber}
+              </Text>
+            </View>
+          )}
         </View>
 
         <Text style={[styles.sectionTitle, { color: colors.foreground }]}>What you'll need</Text>
@@ -89,7 +107,7 @@ export default function ApplyStartScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.startButtonText}>
-              {applicationQuery.data?.status === "draft" ? "Continue Application" : "Begin Application"}
+              {isResumingDraft ? "Continue Application" : "Begin Application"}
             </Text>
           )}
         </Pressable>
@@ -103,6 +121,8 @@ const styles = StyleSheet.create({
   banner: { borderRadius: 16, padding: 24, alignItems: "center", gap: 12 },
   bannerTitle: { fontSize: 20, fontWeight: "700", textAlign: "center" },
   bannerSubtitle: { fontSize: 14, textAlign: "center", lineHeight: 22 },
+  refBadge: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, marginTop: 4 },
+  refBadgeText: { fontSize: 13, fontWeight: "700" },
   sectionTitle: { fontSize: 18, fontWeight: "700", marginTop: 8 },
   stepRow: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 14, borderBottomWidth: 0.5 },
   stepNumber: { width: 32, height: 32, borderRadius: 16, justifyContent: "center", alignItems: "center" },

@@ -2,7 +2,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -16,9 +16,19 @@ import {
 
 export default function ReviewScreen() {
   const colors = useColors();
-  const appQuery = trpc.applications.get.useQuery();
+  const params = useLocalSearchParams<{ applicationId?: string }>();
+  const applicationId = params.applicationId ? Number(params.applicationId) : undefined;
+
+  const appQuery = trpc.applications.getById.useQuery(
+    { id: applicationId! },
+    { enabled: !!applicationId }
+  );
+  const fallbackQuery = trpc.applications.get.useQuery(undefined, { enabled: !applicationId });
+  const app = applicationId ? appQuery.data : fallbackQuery.data;
+  const appId = app?.id;
+
   const submitMutation = trpc.applications.submit.useMutation();
-  const app = appQuery.data;
+  const utils = trpc.useUtils();
 
   const vehicle = trpc.vehicles.get.useQuery(
     { id: app?.vehicleId ?? 0 },
@@ -28,10 +38,11 @@ export default function ReviewScreen() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = useCallback(async () => {
-    if (!app) return;
+    if (!appId) return;
     setSubmitting(true);
     try {
-      await submitMutation.mutateAsync({ applicationId: app.id });
+      await submitMutation.mutateAsync({ applicationId: appId });
+      utils.applications.listAll.invalidate();
       router.replace("/apply/submitted" as any);
     } catch (err) {
       Alert.alert("Error", "Failed to submit application. Please try again.");
@@ -39,7 +50,7 @@ export default function ReviewScreen() {
     } finally {
       setSubmitting(false);
     }
-  }, [app, submitMutation]);
+  }, [appId, submitMutation, utils]);
 
   if (!app) {
     return (
@@ -89,6 +100,10 @@ export default function ReviewScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "15" }]}>
           <Text style={[styles.stepText, { color: colors.accent }]}>Step 5 of 5 — Review</Text>
+        </View>
+
+        <View style={[styles.refBadge, { backgroundColor: colors.primary + "10" }]}>
+          <Text style={[styles.refText, { color: colors.primary }]}>Ref: {app.referenceNumber}</Text>
         </View>
 
         {sections.map((section) => (
@@ -149,6 +164,8 @@ const styles = StyleSheet.create({
   scrollContent: { padding: 20, gap: 16, paddingBottom: 40 },
   stepIndicator: { alignSelf: "flex-start", paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8 },
   stepText: { fontSize: 13, fontWeight: "700" },
+  refBadge: { alignSelf: "flex-start", paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8 },
+  refText: { fontSize: 13, fontWeight: "600" },
   section: { borderRadius: 14, padding: 16, borderWidth: 1 },
   sectionTitle: { fontSize: 16, fontWeight: "700", marginBottom: 12 },
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 10, borderBottomWidth: 0.5 },

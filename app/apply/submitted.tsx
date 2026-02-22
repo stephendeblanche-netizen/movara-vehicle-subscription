@@ -2,13 +2,20 @@ import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { trpc } from "@/lib/trpc";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 
 export default function SubmittedScreen() {
   const colors = useColors();
-  const appQuery = trpc.applications.get.useQuery();
-  const app = appQuery.data;
+  const params = useLocalSearchParams<{ applicationId?: string }>();
+  const applicationId = params.applicationId ? Number(params.applicationId) : undefined;
+
+  const appQuery = trpc.applications.getById.useQuery(
+    { id: applicationId! },
+    { enabled: !!applicationId }
+  );
+  const fallbackQuery = trpc.applications.get.useQuery(undefined, { enabled: !applicationId });
+  const app = applicationId ? appQuery.data : fallbackQuery.data;
 
   return (
     <ScreenContainer edges={["top", "bottom", "left", "right"]}>
@@ -40,6 +47,17 @@ export default function SubmittedScreen() {
           >
             <Text style={styles.homeButtonText}>Go to Dashboard</Text>
           </Pressable>
+
+          <Pressable
+            onPress={() => router.replace("/apply" as any)}
+            style={({ pressed }) => [
+              styles.secondaryButton,
+              { borderColor: colors.accent },
+              pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+            ]}
+          >
+            <Text style={[styles.secondaryButtonText, { color: colors.accent }]}>Apply for Another Vehicle</Text>
+          </Pressable>
         </View>
       </View>
     </ScreenContainer>
@@ -55,7 +73,9 @@ const styles = StyleSheet.create({
   refBox: { borderRadius: 14, padding: 20, borderWidth: 1, alignItems: "center", width: "100%", marginTop: 8 },
   refLabel: { fontSize: 13 },
   refValue: { fontSize: 24, fontWeight: "800", letterSpacing: 2, marginTop: 4 },
-  bottom: { paddingBottom: 12 },
+  bottom: { paddingBottom: 12, gap: 12 },
   homeButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
   homeButtonText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  secondaryButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 2 },
+  secondaryButtonText: { fontSize: 17, fontWeight: "700" },
 });

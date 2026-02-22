@@ -1,10 +1,11 @@
-# Branding Update Verification
+# Multi-Application Feature Status
 
-- App name shows "Movara" on home screen ✓
-- Tagline updated ✓  
-- Gold accent color (#C9A84C) applied to buttons ✓
-- Dark navy primary color (#1B2444) applied ✓
-- No TypeScript errors ✓
-- Dev server running ✓
-- The icon still shows the old car icon in the hero area (that's the IconSymbol, not the logo file)
-- The actual app icon (icon.png) has been replaced with the Movara logo
+## Completed
+- Backend: `listAll`, `getById`, `cancel` routes all working
+- DB: `getApplicationsByUserId`, `cancelApplication`, `getApplicationById` all in db.ts
+- Schema: `cancelled` status added to vehicleApplications enum
+- Home screen: Shows list of all applications with status badges, cancel buttons, resume drafts, and "New Application" CTA
+- Apply flow: All 5 steps (personal, address, employment, vehicle-select, review) updated to pass `applicationId` via search params
+- Submitted screen: Added "Apply for Another Vehicle" button
+- TypeScript: 0 errors
+- App renders correctly with Movara branding

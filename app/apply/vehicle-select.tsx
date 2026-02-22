@@ -2,7 +2,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -22,11 +22,20 @@ const CATEGORY_ICONS: Record<string, string> = {
 
 export default function VehicleSelectScreen() {
   const colors = useColors();
+  const params = useLocalSearchParams<{ applicationId?: string }>();
+  const applicationId = params.applicationId ? Number(params.applicationId) : undefined;
+
   const vehiclesQuery = trpc.vehicles.list.useQuery();
-  const appQuery = trpc.applications.get.useQuery();
+  const appQuery = trpc.applications.getById.useQuery(
+    { id: applicationId! },
+    { enabled: !!applicationId }
+  );
+  const fallbackQuery = trpc.applications.get.useQuery(undefined, { enabled: !applicationId });
+  const app = applicationId ? appQuery.data : fallbackQuery.data;
+  const appId = app?.id;
+
   const updateMutation = trpc.applications.updateStep.useMutation();
 
-  const app = appQuery.data;
   const [selectedId, setSelectedId] = useState<number | null>(app?.vehicleId ?? null);
   const [filter, setFilter] = useState<string>("all");
 
@@ -36,21 +45,21 @@ export default function VehicleSelectScreen() {
 
   const handleSelect = useCallback(
     async (vehicleId: number) => {
-      if (!app) return;
+      if (!appId) return;
       setSelectedId(vehicleId);
       try {
         const vehicle = vehicles.find((v) => v.id === vehicleId);
         await updateMutation.mutateAsync({
-          applicationId: app.id,
+          applicationId: appId,
           step: "vehicle",
           data: { vehicleId, preferredColour: vehicle?.colour || "" },
         });
-        router.push("/apply/review" as any);
+        router.push(`/apply/review?applicationId=${appId}` as any);
       } catch (err) {
         console.error("Failed to save vehicle:", err);
       }
     },
-    [app, vehicles, updateMutation],
+    [appId, vehicles, updateMutation],
   );
 
   if (vehiclesQuery.isLoading) {

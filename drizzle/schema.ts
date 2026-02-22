@@ -57,7 +57,7 @@ export const vehicleApplications = mysqlTable("vehicle_applications", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
   referenceNumber: varchar("referenceNumber", { length: 20 }).notNull().unique(),
-  status: mysqlEnum("status", ["draft", "submitted", "under_review", "approved", "rejected"])
+  status: mysqlEnum("status", ["draft", "submitted", "under_review", "approved", "rejected", "cancelled"])
     .default("draft")
     .notNull(),
   firstName: varchar("firstName", { length: 100 }),

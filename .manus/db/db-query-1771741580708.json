@@ -1,0 +1,18 @@
+{
+  "query": "SHOW COLUMNS FROM vehicle_applications LIKE 'status';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute SHOW COLUMNS FROM vehicle_applications LIKE 'status';",
+  "rows": [
+    {
+      "Field": "status",
+      "Type": "enum('draft','submitted','under_review','approved','rejected','cancelled')",
+      "Null": "NO",
+      "Key": "",
+      "Default": "draft",
+      "Extra": ""
+    }
+  ],
+  "messages": [],
+  "stdout": "Field\tType\tNull\tKey\tDefault\tExtra\nstatus\tenum('draft','submitted','under_review','approved','rejected','cancelled')\tNO\t\tdraft\t\n",
+  "stderr": "",
+  "execution_time_ms": 110
+}

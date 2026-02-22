@@ -1,8 +1,8 @@
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
-import { router } from "expo-router";
-import { useCallback, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -24,24 +24,37 @@ const EMPLOYMENT_TYPES = [
 
 export default function EmploymentScreen() {
   const colors = useColors();
-  const appQuery = trpc.applications.get.useQuery();
+  const params = useLocalSearchParams<{ applicationId?: string }>();
+  const applicationId = params.applicationId ? Number(params.applicationId) : undefined;
+
+  const appQuery = trpc.applications.getById.useQuery(
+    { id: applicationId! },
+    { enabled: !!applicationId }
+  );
+  const fallbackQuery = trpc.applications.get.useQuery(undefined, { enabled: !applicationId });
+  const app = applicationId ? appQuery.data : fallbackQuery.data;
+  const appId = app?.id;
+
   const updateMutation = trpc.applications.updateStep.useMutation();
-  const app = appQuery.data;
 
   const [form, setForm] = useState({
-    employmentType: app?.employmentType || "",
-    employerName: app?.employerName || "",
-    monthlyIncome: app?.monthlyIncome || "",
+    employmentType: "",
+    employerName: "",
+    monthlyIncome: "",
   });
+  const [formLoaded, setFormLoaded] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  if (app && !form.employmentType && app.employmentType) {
-    setForm({
-      employmentType: app.employmentType || "",
-      employerName: app.employerName || "",
-      monthlyIncome: app.monthlyIncome || "",
-    });
-  }
+  useEffect(() => {
+    if (app && !formLoaded) {
+      setForm({
+        employmentType: app.employmentType || "",
+        employerName: app.employerName || "",
+        monthlyIncome: app.monthlyIncome || "",
+      });
+      setFormLoaded(true);
+    }
+  }, [app, formLoaded]);
 
   const validate = useCallback(() => {
     const e: Record<string, string> = {};
@@ -53,18 +66,18 @@ export default function EmploymentScreen() {
   }, [form]);
 
   const handleNext = useCallback(async () => {
-    if (!validate() || !app) return;
+    if (!validate() || !appId) return;
     try {
       await updateMutation.mutateAsync({
-        applicationId: app.id,
+        applicationId: appId,
         step: "employment",
         data: form,
       });
-      router.push("/apply/vehicle-select" as any);
+      router.push(`/apply/vehicle-select?applicationId=${appId}` as any);
     } catch (err) {
       console.error("Failed to save employment:", err);
     }
-  }, [form, app, validate, updateMutation]);
+  }, [form, appId, validate, updateMutation]);
 
   const inputStyle = (field: string) => [
     styles.input,

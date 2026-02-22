@@ -1,8 +1,8 @@
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
-import { router } from "expo-router";
-import { useCallback, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -19,30 +19,43 @@ const PROVINCES = ["Gauteng", "Western Cape", "KwaZulu-Natal", "Eastern Cape", "
 
 export default function AddressScreen() {
   const colors = useColors();
-  const appQuery = trpc.applications.get.useQuery();
+  const params = useLocalSearchParams<{ applicationId?: string }>();
+  const applicationId = params.applicationId ? Number(params.applicationId) : undefined;
+
+  const appQuery = trpc.applications.getById.useQuery(
+    { id: applicationId! },
+    { enabled: !!applicationId }
+  );
+  const fallbackQuery = trpc.applications.get.useQuery(undefined, { enabled: !applicationId });
+  const app = applicationId ? appQuery.data : fallbackQuery.data;
+  const appId = app?.id;
+
   const updateMutation = trpc.applications.updateStep.useMutation();
-  const app = appQuery.data;
 
   const [form, setForm] = useState({
-    streetAddress: app?.streetAddress || "",
-    suburb: app?.suburb || "",
-    city: app?.city || "",
-    province: app?.province || "",
-    postalCode: app?.postalCode || "",
-    yearsAtAddress: app?.yearsAtAddress?.toString() || "",
+    streetAddress: "",
+    suburb: "",
+    city: "",
+    province: "",
+    postalCode: "",
+    yearsAtAddress: "",
   });
+  const [formLoaded, setFormLoaded] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  if (app && !form.streetAddress && app.streetAddress) {
-    setForm({
-      streetAddress: app.streetAddress || "",
-      suburb: app.suburb || "",
-      city: app.city || "",
-      province: app.province || "",
-      postalCode: app.postalCode || "",
-      yearsAtAddress: app.yearsAtAddress?.toString() || "",
-    });
-  }
+  useEffect(() => {
+    if (app && !formLoaded) {
+      setForm({
+        streetAddress: app.streetAddress || "",
+        suburb: app.suburb || "",
+        city: app.city || "",
+        province: app.province || "",
+        postalCode: app.postalCode || "",
+        yearsAtAddress: app.yearsAtAddress?.toString() || "",
+      });
+      setFormLoaded(true);
+    }
+  }, [app, formLoaded]);
 
   const validate = useCallback(() => {
     const e: Record<string, string> = {};
@@ -55,18 +68,18 @@ export default function AddressScreen() {
   }, [form]);
 
   const handleNext = useCallback(async () => {
-    if (!validate() || !app) return;
+    if (!validate() || !appId) return;
     try {
       await updateMutation.mutateAsync({
-        applicationId: app.id,
+        applicationId: appId,
         step: "address",
         data: { ...form, yearsAtAddress: form.yearsAtAddress ? parseInt(form.yearsAtAddress) : null },
       });
-      router.push("/apply/employment" as any);
+      router.push(`/apply/employment?applicationId=${appId}` as any);
     } catch (err) {
       console.error("Failed to save address:", err);
     }
-  }, [form, app, validate, updateMutation]);
+  }, [form, appId, validate, updateMutation]);
 
   const inputStyle = (field: string) => [
     styles.input,

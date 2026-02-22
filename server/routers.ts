@@ -32,6 +32,27 @@ export const appRouter = router({
     get: protectedProcedure.query(async ({ ctx }) => {
       return db.getApplicationByUserId(ctx.user.id);
     }),
+    listAll: protectedProcedure.query(async ({ ctx }) => {
+      return db.getApplicationsByUserId(ctx.user.id);
+    }),
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const app = await db.getApplicationById(input.id);
+        if (!app || app.userId !== ctx.user.id) return null;
+        return app;
+      }),
+    cancel: protectedProcedure
+      .input(z.object({ applicationId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        const app = await db.getApplicationById(input.applicationId);
+        if (!app) throw new Error("Application not found");
+        if (app.userId !== ctx.user.id) throw new Error("Unauthorized");
+        if (app.status === "approved") throw new Error("Cannot cancel an approved application");
+        if (app.status === "cancelled") throw new Error("Application is already cancelled");
+        await db.cancelApplication(input.applicationId);
+        return { success: true };
+      }),
     updateStep: protectedProcedure
       .input(z.object({
         applicationId: z.number(),

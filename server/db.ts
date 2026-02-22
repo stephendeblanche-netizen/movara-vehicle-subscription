@@ -142,7 +142,7 @@ export async function seedVehiclesIfEmpty() {
 // ─── Applications ─────────────────────────────────────────────────────────────
 function generateRef(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let ref = "DS";
+  let ref = "MV";
   for (let i = 0; i < 8; i++) ref += chars[Math.floor(Math.random() * chars.length)];
   return ref;
 }
@@ -165,6 +165,22 @@ export async function getApplicationByUserId(userId: number) {
     .orderBy(desc(vehicleApplications.createdAt))
     .limit(1);
   return result[0];
+}
+
+export async function getApplicationsByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(vehicleApplications)
+    .where(eq(vehicleApplications.userId, userId))
+    .orderBy(desc(vehicleApplications.createdAt));
+}
+
+export async function cancelApplication(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(vehicleApplications).set({ status: "cancelled" }).where(eq(vehicleApplications.id, id));
 }
 
 export async function getApplicationById(id: number) {

@@ -1,0 +1,1 @@
+ALTER TABLE `vehicle_applications` MODIFY COLUMN `status` enum('draft','submitted','under_review','approved','rejected','cancelled') NOT NULL DEFAULT 'draft';

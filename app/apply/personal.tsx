@@ -1,8 +1,8 @@
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
-import { router } from "expo-router";
-import { useCallback, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -17,31 +17,46 @@ import {
 
 export default function PersonalInfoScreen() {
   const colors = useColors();
-  const appQuery = trpc.applications.get.useQuery();
+  const params = useLocalSearchParams<{ applicationId?: string }>();
+  const applicationId = params.applicationId ? Number(params.applicationId) : undefined;
+
+  const appQuery = trpc.applications.getById.useQuery(
+    { id: applicationId! },
+    { enabled: !!applicationId }
+  );
+  // Fallback: if no applicationId param, try to get the latest draft
+  const fallbackQuery = trpc.applications.get.useQuery(undefined, {
+    enabled: !applicationId,
+  });
+  const app = applicationId ? appQuery.data : fallbackQuery.data;
+  const appId = app?.id;
+
   const updateMutation = trpc.applications.updateStep.useMutation();
 
-  const app = appQuery.data;
   const [form, setForm] = useState({
-    firstName: app?.firstName || "",
-    lastName: app?.lastName || "",
-    idNumber: app?.idNumber || "",
-    dateOfBirth: app?.dateOfBirth || "",
-    phone: app?.phone || "",
-    email: app?.appEmail || "",
+    firstName: "",
+    lastName: "",
+    idNumber: "",
+    dateOfBirth: "",
+    phone: "",
+    email: "",
   });
+  const [formLoaded, setFormLoaded] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Update form when data loads
-  if (app && !form.firstName && app.firstName) {
-    setForm({
-      firstName: app.firstName || "",
-      lastName: app.lastName || "",
-      idNumber: app.idNumber || "",
-      dateOfBirth: app.dateOfBirth || "",
-      phone: app.phone || "",
-      email: app.appEmail || "",
-    });
-  }
+  useEffect(() => {
+    if (app && !formLoaded) {
+      setForm({
+        firstName: app.firstName || "",
+        lastName: app.lastName || "",
+        idNumber: app.idNumber || "",
+        dateOfBirth: app.dateOfBirth || "",
+        phone: app.phone || "",
+        email: app.appEmail || "",
+      });
+      setFormLoaded(true);
+    }
+  }, [app, formLoaded]);
 
   const validate = useCallback(() => {
     const e: Record<string, string> = {};
@@ -55,18 +70,18 @@ export default function PersonalInfoScreen() {
   }, [form]);
 
   const handleNext = useCallback(async () => {
-    if (!validate() || !app) return;
+    if (!validate() || !appId) return;
     try {
       await updateMutation.mutateAsync({
-        applicationId: app.id,
+        applicationId: appId,
         step: "personal",
         data: form,
       });
-      router.push("/apply/address" as any);
+      router.push(`/apply/address?applicationId=${appId}` as any);
     } catch (err) {
       console.error("Failed to save personal info:", err);
     }
-  }, [form, app, validate, updateMutation]);
+  }, [form, appId, validate, updateMutation]);
 
   const inputStyle = (field: string) => [
     styles.input,
