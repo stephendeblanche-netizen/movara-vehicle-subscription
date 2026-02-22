@@ -130,3 +130,5 @@
 - [x] Fix missing vehicle photos — some vehicles show no image (added images for all 15 DB vehicles)
 - [x] Fix "Submit Without All Documents" button not working on documents screen
 - [x] Fix "Submit Without All Documents" button STILL not working (replaced browser confirm() with in-app Modal)
+- [x] Fix missing Movara logo header on Vehicle screen (added to all 3 states: loading, not auth, no sub)
+- [x] Add Documents management screen in More tab for uploading documents after application

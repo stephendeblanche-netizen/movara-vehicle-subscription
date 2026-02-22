@@ -27,7 +27,8 @@ export default function VehicleScreen() {
 
   if (authLoading || subQuery.isLoading) {
     return (
-      <ScreenContainer className="p-6">
+      <ScreenContainer>
+        <MovaraHeader compact />
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.accent} />
         </View>
@@ -37,8 +38,9 @@ export default function VehicleScreen() {
 
   if (!isAuthenticated) {
     return (
-      <ScreenContainer className="p-6">
-        <View style={styles.center}>
+      <ScreenContainer>
+        <MovaraHeader compact />
+        <View style={[styles.center, { paddingHorizontal: 24 }]}>
           <IconSymbol name="car.fill" size={48} color={colors.muted} />
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Sign in to view your vehicle</Text>
           <Pressable
@@ -54,8 +56,9 @@ export default function VehicleScreen() {
 
   if (!sub) {
     return (
-      <ScreenContainer className="p-6">
-        <View style={styles.center}>
+      <ScreenContainer>
+        <MovaraHeader compact />
+        <View style={[styles.center, { paddingHorizontal: 24 }]}>
           <IconSymbol name="car.fill" size={48} color={colors.muted} />
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No Active Subscription</Text>
           <Text style={[styles.emptySubtitle, { color: colors.muted }]}>

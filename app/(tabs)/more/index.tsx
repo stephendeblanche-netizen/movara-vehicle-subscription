@@ -189,26 +189,40 @@ export default function MoreScreen() {
         {/* Documents Section */}
         {activeSection === "documents" && (
           <View style={styles.sectionContent}>
+            {/* Upload / Manage Documents button */}
+            <Pressable
+              onPress={() => router.push("/more/documents" as any)}
+              style={({ pressed }) => [styles.newTicketBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.9 }]}
+            >
+              <IconSymbol name="arrow.up.doc.fill" size={18} color="#1B2444" />
+              <Text style={styles.newTicketText}>Upload / Manage Documents</Text>
+            </Pressable>
+
             {docs.length === 0 ? (
               <View style={[styles.emptyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <IconSymbol name="doc.fill" size={32} color={colors.muted} />
-                <Text style={[styles.emptyCardTitle, { color: colors.foreground }]}>No Documents</Text>
+                <Text style={[styles.emptyCardTitle, { color: colors.foreground }]}>No Documents Yet</Text>
                 <Text style={[styles.emptyCardDesc, { color: colors.muted }]}>
-                  Documents like your contract and insurance certificate will appear here.
+                  Upload your ID, payslip, bank statements, and proof of address. You can upload documents at any time, even after submitting your application.
                 </Text>
               </View>
             ) : (
-              docs.map((doc) => (
-                <View key={doc.id} style={[styles.docCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <IconSymbol name="doc.fill" size={24} color={colors.accent} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.docName, { color: colors.foreground }]}>{doc.fileName}</Text>
-                    <Text style={[styles.docType, { color: colors.muted }]}>
-                      {doc.type.replace(/_/g, " ")} · {new Date(doc.uploadedAt).toLocaleDateString("en-ZA")}
-                    </Text>
+              <>
+                {docs.map((doc) => (
+                  <View key={doc.id} style={[styles.docCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                    <IconSymbol name="doc.fill" size={24} color={colors.accent} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.docName, { color: colors.foreground }]}>{doc.fileName}</Text>
+                      <Text style={[styles.docType, { color: colors.muted }]}>
+                        {doc.type.replace(/_/g, " ")} · {new Date(doc.uploadedAt).toLocaleDateString("en-ZA")}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              ))
+                ))}
+                <Text style={[styles.docsHint, { color: colors.muted }]}>
+                  Tap "Upload / Manage Documents" above to add or replace documents.
+                </Text>
+              </>
             )}
           </View>
         )}
@@ -359,6 +373,7 @@ const styles = StyleSheet.create({
   docCard: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 14, padding: 16, borderWidth: 1 },
   docName: { fontSize: 15, fontWeight: "600" },
   docType: { fontSize: 12, marginTop: 2 },
+  docsHint: { fontSize: 12, textAlign: "center", lineHeight: 18, paddingHorizontal: 10, marginTop: 4 },
   newTicketBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 48, borderRadius: 12 },
   newTicketText: { color: "#1B2444", fontSize: 15, fontWeight: "700" },
   ticketCard: { borderRadius: 14, padding: 16, borderWidth: 1 },

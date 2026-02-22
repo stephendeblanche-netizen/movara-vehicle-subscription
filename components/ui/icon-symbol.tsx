@@ -36,6 +36,8 @@ const MAPPING = {
   "envelope.fill": "email",
   "plus.circle.fill": "add-circle",
   "exclamationmark.triangle.fill": "warning",
+  "arrow.up.doc.fill": "upload-file",
+  "trash.fill": "delete",
 } as IconMapping;
 
 /**
