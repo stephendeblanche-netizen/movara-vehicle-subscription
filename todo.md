@@ -125,3 +125,7 @@
 - [x] Support uploading proof of address
 - [x] Integrate document upload into application submission flow
 - [x] Add document upload step to apply flow navigation
+
+## Bugs (Feb 22)
+- [x] Fix missing vehicle photos — some vehicles show no image (added images for all 15 DB vehicles)
+- [x] Fix "Submit Without All Documents" button not working on documents screen

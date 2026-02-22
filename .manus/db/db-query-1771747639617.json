@@ -1,0 +1,100 @@
+{
+  "query": "SELECT id, make, model, colour FROM vehicles WHERE available = 1 ORDER BY id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute SELECT id, make, model, colour FROM vehicles WHERE available = 1 ORDER BY id",
+  "rows": [
+    {
+      "id": "1",
+      "make": "Toyota",
+      "model": "Corolla Quest",
+      "colour": "White"
+    },
+    {
+      "id": "2",
+      "make": "Toyota",
+      "model": "Starlet",
+      "colour": "Silver"
+    },
+    {
+      "id": "3",
+      "make": "Volkswagen",
+      "model": "Polo Vivo",
+      "colour": "Red"
+    },
+    {
+      "id": "4",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "colour": "Blue"
+    },
+    {
+      "id": "5",
+      "make": "Hyundai",
+      "model": "Grand i10",
+      "colour": "White"
+    },
+    {
+      "id": "6",
+      "make": "Hyundai",
+      "model": "Venue",
+      "colour": "Grey"
+    },
+    {
+      "id": "7",
+      "make": "Suzuki",
+      "model": "Swift",
+      "colour": "Orange"
+    },
+    {
+      "id": "8",
+      "make": "Suzuki",
+      "model": "Vitara Brezza",
+      "colour": "White"
+    },
+    {
+      "id": "9",
+      "make": "Nissan",
+      "model": "NP200",
+      "colour": "White"
+    },
+    {
+      "id": "10",
+      "make": "Toyota",
+      "model": "Hilux 2.4 GD",
+      "colour": "Silver"
+    },
+    {
+      "id": "11",
+      "make": "Renault",
+      "model": "Kwid",
+      "colour": "Red"
+    },
+    {
+      "id": "12",
+      "make": "Kia",
+      "model": "Picanto",
+      "colour": "Yellow"
+    },
+    {
+      "id": "13",
+      "make": "Haval",
+      "model": "Jolion",
+      "colour": "Black"
+    },
+    {
+      "id": "14",
+      "make": "Toyota",
+      "model": "Urban Cruiser",
+      "colour": "Bronze"
+    },
+    {
+      "id": "15",
+      "make": "Honda",
+      "model": "Fit",
+      "colour": "Blue"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmake\tmodel\tcolour\n1\tToyota\tCorolla Quest\tWhite\n2\tToyota\tStarlet\tSilver\n3\tVolkswagen\tPolo Vivo\tRed\n4\tVolkswagen\tPolo\tBlue\n5\tHyundai\tGrand i10\tWhite\n6\tHyundai\tVenue\tGrey\n7\tSuzuki\tSwift\tOrange\n8\tSuzuki\tVitara Brezza\tWhite\n9\tNissan\tNP200\tWhite\n10\tToyota\tHilux 2.4 GD\tSilver\n11\tRenault\tKwid\tRed\n12\tKia\tPicanto\tYellow\n13\tHaval\tJolion\tBlack\n14\tToyota\tUrban Cruiser\tBronze\n15\tHonda\tFit\tBlue\n",
+  "stderr": "",
+  "execution_time_ms": 53
+}

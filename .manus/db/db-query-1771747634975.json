@@ -1,0 +1,115 @@
+{
+  "query": "SELECT id, make, model, colour, category FROM vehicles ORDER BY id",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute SELECT id, make, model, colour, category FROM vehicles ORDER BY id",
+  "rows": [
+    {
+      "id": "1",
+      "make": "Toyota",
+      "model": "Corolla Quest",
+      "colour": "White",
+      "category": "sedan"
+    },
+    {
+      "id": "2",
+      "make": "Toyota",
+      "model": "Starlet",
+      "colour": "Silver",
+      "category": "hatchback"
+    },
+    {
+      "id": "3",
+      "make": "Volkswagen",
+      "model": "Polo Vivo",
+      "colour": "Red",
+      "category": "hatchback"
+    },
+    {
+      "id": "4",
+      "make": "Volkswagen",
+      "model": "Polo",
+      "colour": "Blue",
+      "category": "hatchback"
+    },
+    {
+      "id": "5",
+      "make": "Hyundai",
+      "model": "Grand i10",
+      "colour": "White",
+      "category": "hatchback"
+    },
+    {
+      "id": "6",
+      "make": "Hyundai",
+      "model": "Venue",
+      "colour": "Grey",
+      "category": "suv"
+    },
+    {
+      "id": "7",
+      "make": "Suzuki",
+      "model": "Swift",
+      "colour": "Orange",
+      "category": "hatchback"
+    },
+    {
+      "id": "8",
+      "make": "Suzuki",
+      "model": "Vitara Brezza",
+      "colour": "White",
+      "category": "suv"
+    },
+    {
+      "id": "9",
+      "make": "Nissan",
+      "model": "NP200",
+      "colour": "White",
+      "category": "bakkie"
+    },
+    {
+      "id": "10",
+      "make": "Toyota",
+      "model": "Hilux 2.4 GD",
+      "colour": "Silver",
+      "category": "bakkie"
+    },
+    {
+      "id": "11",
+      "make": "Renault",
+      "model": "Kwid",
+      "colour": "Red",
+      "category": "hatchback"
+    },
+    {
+      "id": "12",
+      "make": "Kia",
+      "model": "Picanto",
+      "colour": "Yellow",
+      "category": "hatchback"
+    },
+    {
+      "id": "13",
+      "make": "Haval",
+      "model": "Jolion",
+      "colour": "Black",
+      "category": "suv"
+    },
+    {
+      "id": "14",
+      "make": "Toyota",
+      "model": "Urban Cruiser",
+      "colour": "Bronze",
+      "category": "suv"
+    },
+    {
+      "id": "15",
+      "make": "Honda",
+      "model": "Fit",
+      "colour": "Blue",
+      "category": "hatchback"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tmake\tmodel\tcolour\tcategory\n1\tToyota\tCorolla Quest\tWhite\tsedan\n2\tToyota\tStarlet\tSilver\thatchback\n3\tVolkswagen\tPolo Vivo\tRed\thatchback\n4\tVolkswagen\tPolo\tBlue\thatchback\n5\tHyundai\tGrand i10\tWhite\thatchback\n6\tHyundai\tVenue\tGrey\tsuv\n7\tSuzuki\tSwift\tOrange\thatchback\n8\tSuzuki\tVitara Brezza\tWhite\tsuv\n9\tNissan\tNP200\tWhite\tbakkie\n10\tToyota\tHilux 2.4 GD\tSilver\tbakkie\n11\tRenault\tKwid\tRed\thatchback\n12\tKia\tPicanto\tYellow\thatchback\n13\tHaval\tJolion\tBlack\tsuv\n14\tToyota\tUrban Cruiser\tBronze\tsuv\n15\tHonda\tFit\tBlue\thatchback\n",
+  "stderr": "",
+  "execution_time_ms": 81
+}

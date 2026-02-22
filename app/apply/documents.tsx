@@ -9,8 +9,8 @@ import {
   Alert,
   FlatList,
   Platform,
-  Pressable,
   Text,
+  TouchableOpacity,
   View,
   StyleSheet,
 } from "react-native";
@@ -78,6 +78,7 @@ export default function DocumentsScreen() {
 
   const uploadMutation = trpc.documents.upload.useMutation();
   const submitMutation = trpc.applications.submit.useMutation();
+  const utils = trpc.useUtils();
 
   const getFilesForType = (type: DocType) => uploadedFiles.filter((f) => f.type === type);
 
@@ -177,46 +178,52 @@ export default function DocumentsScreen() {
     return uploaded.length >= (slot.type === "bank_statement" ? 3 : 1);
   });
 
-  const handleSubmit = useCallback(async () => {
-    if (!applicationId) return;
-    setSubmitting(true);
-    try {
-      const result = await submitMutation.mutateAsync({ applicationId });
-      router.replace(`/apply/submitted?referenceNumber=${result.referenceNumber}` as any);
-    } catch (err: any) {
-      const msg = err.message || "Failed to submit application";
+  const doSubmitApplication = useCallback(async () => {
+    if (!applicationId) {
+      const msg = "Application ID is missing. Please go back and try again.";
       if (Platform.OS === "web") {
         alert(msg);
       } else {
         Alert.alert("Error", msg);
       }
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const result = await submitMutation.mutateAsync({ applicationId });
+      utils.applications.listAll.invalidate();
+      utils.applications.get.invalidate();
+      router.replace(`/apply/submitted?applicationId=${applicationId}` as any);
+    } catch (err: any) {
+      const msg = err.message || "Failed to submit application. Please try again.";
+      if (Platform.OS === "web") {
+        alert(msg);
+      } else {
+        Alert.alert("Submission Error", msg);
+      }
     } finally {
       setSubmitting(false);
     }
-  }, [applicationId, submitMutation]);
+  }, [applicationId, submitMutation, utils]);
 
-  const handleSkipAndSubmit = useCallback(async () => {
-    if (!applicationId) return;
-    const doSubmit = async () => {
-      setSubmitting(true);
-      try {
-        const result = await submitMutation.mutateAsync({ applicationId });
-        router.replace(`/apply/submitted?referenceNumber=${result.referenceNumber}` as any);
-      } catch (err: any) {
-        const msg = err.message || "Failed to submit application";
-        if (Platform.OS === "web") {
-          alert(msg);
-        } else {
-          Alert.alert("Error", msg);
-        }
-      } finally {
-        setSubmitting(false);
+  const handleSubmit = useCallback(() => {
+    doSubmitApplication();
+  }, [doSubmitApplication]);
+
+  const handleSkipAndSubmit = useCallback(() => {
+    if (!applicationId) {
+      const msg = "Application ID is missing. Please go back and try again.";
+      if (Platform.OS === "web") {
+        alert(msg);
+      } else {
+        Alert.alert("Error", msg);
       }
-    };
+      return;
+    }
 
     if (Platform.OS === "web") {
       if (confirm("Submit without all documents? You can upload them later from the Documents section.")) {
-        doSubmit();
+        doSubmitApplication();
       }
     } else {
       Alert.alert(
@@ -224,11 +231,11 @@ export default function DocumentsScreen() {
         "You can upload remaining documents later from the Documents section.",
         [
           { text: "Cancel", style: "cancel" },
-          { text: "Submit Anyway", onPress: doSubmit },
+          { text: "Submit Anyway", onPress: () => doSubmitApplication() },
         ]
       );
     }
-  }, [applicationId, submitMutation]);
+  }, [applicationId, doSubmitApplication]);
 
   const sections = [
     { key: "header" },
@@ -303,25 +310,26 @@ export default function DocumentsScreen() {
                       )}
                     </View>
                     {(file.uploaded || file.error) && (
-                      <Pressable
+                      <TouchableOpacity
                         onPress={() => removeFile(file.fileName, file.type)}
-                        style={({ pressed }) => [styles.removeBtn, pressed && { opacity: 0.6 }]}
+                        activeOpacity={0.6}
+                        style={styles.removeBtn}
                       >
                         <IconSymbol name="xmark.circle.fill" size={20} color={colors.error} />
-                      </Pressable>
+                      </TouchableOpacity>
                     )}
                   </View>
                 ))}
 
                 {/* Upload button */}
                 {uploadedCount < slot.maxFiles && (
-                  <Pressable
+                  <TouchableOpacity
                     onPress={() => pickAndUpload(slot.type)}
                     disabled={files.some((f) => f.uploading)}
-                    style={({ pressed }) => [
+                    activeOpacity={0.7}
+                    style={[
                       styles.uploadBtn,
                       { borderColor: colors.accent },
-                      pressed && { opacity: 0.7 },
                       files.some((f) => f.uploading) && { opacity: 0.5 },
                     ]}
                   >
@@ -331,7 +339,7 @@ export default function DocumentsScreen() {
                         ? `Add Another (${uploadedCount}/${slot.maxFiles})`
                         : `Choose File`}
                     </Text>
-                  </Pressable>
+                  </TouchableOpacity>
                 )}
               </View>
             );
@@ -340,13 +348,14 @@ export default function DocumentsScreen() {
           if (item.key === "actions") {
             return (
               <View style={styles.actionsContainer}>
-                <Pressable
+                {/* Main submit button - only enabled when all docs uploaded */}
+                <TouchableOpacity
                   onPress={handleSubmit}
                   disabled={!allRequiredUploaded || submitting}
-                  style={({ pressed }) => [
+                  activeOpacity={0.8}
+                  style={[
                     styles.submitBtn,
                     { backgroundColor: allRequiredUploaded ? colors.accent : colors.border },
-                    pressed && allRequiredUploaded && { opacity: 0.9, transform: [{ scale: 0.97 }] },
                     submitting && { opacity: 0.6 },
                   ]}
                 >
@@ -355,22 +364,24 @@ export default function DocumentsScreen() {
                   ) : (
                     <Text style={styles.submitBtnText}>Submit Application</Text>
                   )}
-                </Pressable>
+                </TouchableOpacity>
 
+                {/* Skip button - shown when not all docs are uploaded */}
                 {!allRequiredUploaded && (
-                  <Pressable
+                  <TouchableOpacity
                     onPress={handleSkipAndSubmit}
                     disabled={submitting}
-                    style={({ pressed }) => [
+                    activeOpacity={0.7}
+                    style={[
                       styles.skipBtn,
                       { borderColor: colors.accent },
-                      pressed && { opacity: 0.7 },
+                      submitting && { opacity: 0.5 },
                     ]}
                   >
                     <Text style={[styles.skipBtnText, { color: colors.accent }]}>
                       Submit Without All Documents
                     </Text>
-                  </Pressable>
+                  </TouchableOpacity>
                 )}
 
                 <Text style={[styles.disclaimer, { color: colors.muted }]}>
@@ -404,7 +415,7 @@ const styles = StyleSheet.create({
   uploadingText: { fontSize: 12 },
   errorText: { fontSize: 12, marginTop: 2 },
   successText: { fontSize: 12, marginTop: 2 },
-  removeBtn: { padding: 4 },
+  removeBtn: { padding: 8 },
   uploadBtn: {
     flexDirection: "row",
     alignItems: "center",
