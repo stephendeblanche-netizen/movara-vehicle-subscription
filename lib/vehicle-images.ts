@@ -10,8 +10,8 @@ const VEHICLE_IMAGE_MAP: Record<string, ImageSource> = {
   "toyota|corolla quest|white": require("@/assets/images/vehicles/toyota-corolla-quest-white.jpg"),
   "toyota|corolla quest|silver": require("@/assets/images/vehicles/toyota-corolla-quest-silver.jpg"),
   "toyota|starlet|silver": require("@/assets/images/vehicles/toyota-starlet-silver.jpg"),
-  "toyota|hilux 2.4 gd|silver": require("@/assets/images/vehicles/toyota-hilux-gd-silver.webp"),
-  "toyota|hilux sc|white": require("@/assets/images/vehicles/toyota-hilux-sc-white.png"),
+  "toyota|hilux 2.4 gd|silver": require("@/assets/images/vehicles/toyota-hilux-gd-silver.jpg"),
+  "toyota|hilux sc|white": require("@/assets/images/vehicles/toyota-hilux-sc-white.jpg"),
   "toyota|urban cruiser|bronze": require("@/assets/images/vehicles/toyota-urban-cruiser-bronze.jpg"),
 
   // Volkswagen
@@ -21,9 +21,9 @@ const VEHICLE_IMAGE_MAP: Record<string, ImageSource> = {
 
   // Hyundai
   "hyundai|creta|grey": require("@/assets/images/vehicles/hyundai-creta-grey.jpg"),
-  "hyundai|creta|black": require("@/assets/images/vehicles/hyundai-creta-black.webp"),
-  "hyundai|grand i10|white": require("@/assets/images/vehicles/hyundai-grand-i10-white.webp"),
-  "hyundai|venue|grey": require("@/assets/images/vehicles/hyundai-venue-grey.webp"),
+  "hyundai|creta|black": require("@/assets/images/vehicles/hyundai-creta-black.jpg"),
+  "hyundai|grand i10|white": require("@/assets/images/vehicles/hyundai-grand-i10-white.jpg"),
+  "hyundai|venue|grey": require("@/assets/images/vehicles/hyundai-venue-grey.jpg"),
 
   // Suzuki
   "suzuki|swift|orange": require("@/assets/images/vehicles/suzuki-swift-orange.jpg"),
@@ -40,7 +40,7 @@ const VEHICLE_IMAGE_MAP: Record<string, ImageSource> = {
   "renault|kwid|red": require("@/assets/images/vehicles/renault-kwid-red.jpg"),
 
   // Kia
-  "kia|sportage|silver": require("@/assets/images/vehicles/kia-sportage-silver.png"),
+  "kia|sportage|silver": require("@/assets/images/vehicles/kia-sportage-silver.jpg"),
   "kia|picanto|yellow": require("@/assets/images/vehicles/kia-picanto-yellow.jpg"),
 
   // Haval

@@ -132,3 +132,4 @@
 - [x] Fix "Submit Without All Documents" button STILL not working (replaced browser confirm() with in-app Modal)
 - [x] Fix missing Movara logo header on Vehicle screen (added to all 3 states: loading, not auth, no sub)
 - [x] Add Documents management screen in More tab for uploading documents after application
+- [x] Fix preview stuck on "Loading preview, please wait..." screen (converted .webp/.png vehicle images to .jpg, cleared Metro cache)
