@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Modal,
   Platform,
   Text,
   TouchableOpacity,
@@ -68,6 +69,19 @@ interface UploadedFile {
   url?: string;
 }
 
+/** Cross-platform alert that works on web, iOS, and Android */
+function showAlert(title: string, message: string) {
+  if (Platform.OS === "web") {
+    try {
+      window.alert(`${title}\n\n${message}`);
+    } catch {
+      // Fallback: silently ignore if window.alert is unavailable
+    }
+  } else {
+    Alert.alert(title, message);
+  }
+}
+
 export default function DocumentsScreen() {
   const colors = useColors();
   const params = useLocalSearchParams<{ applicationId?: string }>();
@@ -75,6 +89,7 @@ export default function DocumentsScreen() {
 
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [showSkipModal, setShowSkipModal] = useState(false);
 
   const uploadMutation = trpc.documents.upload.useMutation();
   const submitMutation = trpc.applications.submit.useMutation();
@@ -88,12 +103,10 @@ export default function DocumentsScreen() {
         const slot = DOCUMENT_SLOTS.find((s) => s.type === docType)!;
         const existing = getFilesForType(docType).filter((f) => f.uploaded);
         if (existing.length >= slot.maxFiles) {
-          const msg = `You've already uploaded ${slot.maxFiles === 1 ? "this document" : `${slot.maxFiles} files for this`}. Remove one first to replace.`;
-          if (Platform.OS === "web") {
-            alert(msg);
-          } else {
-            Alert.alert("Maximum Reached", msg);
-          }
+          showAlert(
+            "Maximum Reached",
+            `You've already uploaded ${slot.maxFiles === 1 ? "this document" : `${slot.maxFiles} files for this`}. Remove one first to replace.`
+          );
           return;
         }
 
@@ -120,14 +133,13 @@ export default function DocumentsScreen() {
         // Read file as base64
         let base64Data: string;
         if (Platform.OS === "web") {
-          // On web, use fetch + blob
           const response = await fetch(asset.uri);
           const blob = await response.blob();
           base64Data = await new Promise<string>((resolve, reject) => {
             const reader = new FileReader();
             reader.onloadend = () => {
-              const result = reader.result as string;
-              resolve(result.split(",")[1] || result);
+              const r = reader.result as string;
+              resolve(r.split(",")[1] || r);
             };
             reader.onerror = reject;
             reader.readAsDataURL(blob);
@@ -180,27 +192,18 @@ export default function DocumentsScreen() {
 
   const doSubmitApplication = useCallback(async () => {
     if (!applicationId) {
-      const msg = "Application ID is missing. Please go back and try again.";
-      if (Platform.OS === "web") {
-        alert(msg);
-      } else {
-        Alert.alert("Error", msg);
-      }
+      showAlert("Error", "Application ID is missing. Please go back and try again.");
       return;
     }
     setSubmitting(true);
     try {
-      const result = await submitMutation.mutateAsync({ applicationId });
+      await submitMutation.mutateAsync({ applicationId });
       utils.applications.listAll.invalidate();
       utils.applications.get.invalidate();
       router.replace(`/apply/submitted?applicationId=${applicationId}` as any);
     } catch (err: any) {
       const msg = err.message || "Failed to submit application. Please try again.";
-      if (Platform.OS === "web") {
-        alert(msg);
-      } else {
-        Alert.alert("Submission Error", msg);
-      }
+      showAlert("Submission Error", msg);
     } finally {
       setSubmitting(false);
     }
@@ -210,22 +213,14 @@ export default function DocumentsScreen() {
     doSubmitApplication();
   }, [doSubmitApplication]);
 
+  /** Opens the in-app confirmation modal instead of using browser confirm() */
   const handleSkipAndSubmit = useCallback(() => {
     if (!applicationId) {
-      const msg = "Application ID is missing. Please go back and try again.";
-      if (Platform.OS === "web") {
-        alert(msg);
-      } else {
-        Alert.alert("Error", msg);
-      }
+      showAlert("Error", "Application ID is missing. Please go back and try again.");
       return;
     }
-
-    if (Platform.OS === "web") {
-      if (confirm("Submit without all documents? You can upload them later from the Documents section.")) {
-        doSubmitApplication();
-      }
-    } else {
+    // On native, use Alert.alert; on web, show our custom modal
+    if (Platform.OS !== "web") {
       Alert.alert(
         "Submit Without Documents?",
         "You can upload remaining documents later from the Documents section.",
@@ -234,8 +229,16 @@ export default function DocumentsScreen() {
           { text: "Submit Anyway", onPress: () => doSubmitApplication() },
         ]
       );
+    } else {
+      // Show in-app modal on web (avoids broken confirm() in Expo web preview)
+      setShowSkipModal(true);
     }
   }, [applicationId, doSubmitApplication]);
+
+  const confirmSkipSubmit = useCallback(() => {
+    setShowSkipModal(false);
+    doSubmitApplication();
+  }, [doSubmitApplication]);
 
   const sections = [
     { key: "header" },
@@ -394,6 +397,41 @@ export default function DocumentsScreen() {
           return null;
         }}
       />
+
+      {/* In-app confirmation modal for "Submit Without All Documents" */}
+      <Modal
+        visible={showSkipModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowSkipModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.modalTitle, { color: colors.foreground }]}>
+              Submit Without Documents?
+            </Text>
+            <Text style={[styles.modalMessage, { color: colors.muted }]}>
+              You can upload remaining documents later from the Documents section.
+            </Text>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                onPress={() => setShowSkipModal(false)}
+                activeOpacity={0.7}
+                style={[styles.modalCancelBtn, { borderColor: colors.border }]}
+              >
+                <Text style={[styles.modalCancelText, { color: colors.foreground }]}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={confirmSkipSubmit}
+                activeOpacity={0.8}
+                style={[styles.modalConfirmBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={styles.modalConfirmText}>Submit Anyway</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -434,4 +472,58 @@ const styles = StyleSheet.create({
   skipBtn: { height: 48, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
   skipBtnText: { fontSize: 15, fontWeight: "600" },
   disclaimer: { fontSize: 12, textAlign: "center", lineHeight: 18, paddingHorizontal: 10 },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalContent: {
+    width: "100%",
+    maxWidth: 340,
+    borderRadius: 20,
+    padding: 24,
+    gap: 12,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  modalMessage: {
+    fontSize: 14,
+    lineHeight: 22,
+    textAlign: "center",
+  },
+  modalActions: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 8,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+  },
+  modalCancelText: {
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  modalConfirmBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalConfirmText: {
+    color: "#1B2444",
+    fontSize: 15,
+    fontWeight: "700",
+  },
 });

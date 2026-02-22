@@ -129,3 +129,4 @@
 ## Bugs (Feb 22)
 - [x] Fix missing vehicle photos — some vehicles show no image (added images for all 15 DB vehicles)
 - [x] Fix "Submit Without All Documents" button not working on documents screen
+- [x] Fix "Submit Without All Documents" button STILL not working (replaced browser confirm() with in-app Modal)
