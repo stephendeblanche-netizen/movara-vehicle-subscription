@@ -5,6 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 import { notifyOwner } from "./_core/notification";
+import { storagePut } from "./storage";
 
 export const appRouter = router({
   system: systemRouter,
@@ -153,6 +154,40 @@ export const appRouter = router({
     list: protectedProcedure.query(async ({ ctx }) => {
       return db.getDocumentsByUser(ctx.user.id);
     }),
+    listByApplication: protectedProcedure
+      .input(z.object({ applicationId: z.number() }))
+      .query(async ({ input, ctx }) => {
+        const docs = await db.getDocumentsByUser(ctx.user.id);
+        return docs.filter((d) => d.applicationId === input.applicationId);
+      }),
+    upload: protectedProcedure
+      .input(z.object({
+        type: z.enum(["id_document", "payslip", "proof_of_address", "bank_statement", "contract", "other"]),
+        fileName: z.string(),
+        base64Data: z.string(),
+        mimeType: z.string().default("application/pdf"),
+        applicationId: z.number().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Decode base64 to buffer
+        const buffer = Buffer.from(input.base64Data, "base64");
+        // Generate unique key
+        const suffix = Math.random().toString(36).substring(2, 10);
+        const ext = input.fileName.split(".").pop() || "pdf";
+        const storageKey = `documents/${ctx.user.id}/${input.type}-${suffix}.${ext}`;
+        // Upload to S3
+        const { url } = await storagePut(storageKey, buffer, input.mimeType);
+        // Save metadata to DB
+        const id = await db.createDocument({
+          userId: ctx.user.id,
+          type: input.type,
+          fileName: input.fileName,
+          fileUrl: url,
+          applicationId: input.applicationId,
+          status: "pending",
+        });
+        return { id, url, success: true };
+      }),
     create: protectedProcedure
       .input(z.object({
         type: z.enum(["id_document", "payslip", "proof_of_address", "bank_statement", "contract", "other"]),

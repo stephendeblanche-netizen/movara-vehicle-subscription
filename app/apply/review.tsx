@@ -99,7 +99,7 @@ export default function ReviewScreen() {
     <ScreenContainer edges={["left", "right"]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
-          <Text style={[styles.stepText, { color: colors.accent }]}>Step 5 of 5 — Review</Text>
+          <Text style={[styles.stepText, { color: colors.accent }]}>Step 5 of 6 — Review</Text>
         </View>
 
         <View style={[styles.refBadge, { backgroundColor: "#243060" }]}>
@@ -138,21 +138,19 @@ export default function ReviewScreen() {
         <View style={[styles.disclaimer, { backgroundColor: colors.accent + "0A" }]}>
           <IconSymbol name="shield.fill" size={18} color={colors.accent} />
           <Text style={[styles.disclaimerText, { color: colors.muted }]}>
-            By submitting, you confirm that all information is accurate. Your application will be reviewed and we'll contact you within 2-3 business days.
+            Please review your information above. Next, you'll upload the required documents before submitting.
           </Text>
         </View>
 
         <Pressable
-          onPress={handleSubmit}
-          disabled={submitting}
+          onPress={() => router.push(`/apply/documents?applicationId=${appId}` as any)}
           style={({ pressed }) => [
             styles.submitButton,
             { backgroundColor: colors.accent },
             pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
-            submitting && { opacity: 0.6 },
           ]}
         >
-          {submitting ? <ActivityIndicator color="#1B2444" /> : <Text style={styles.submitButtonText}>Submit Application</Text>}
+          <Text style={styles.submitButtonText}>Continue to Documents</Text>
         </Pressable>
       </ScrollView>
     </ScreenContainer>

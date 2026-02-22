@@ -1,4 +1,5 @@
 import { ScreenContainer } from "@/components/screen-container";
+import { MovaraHeader } from "@/components/movara-header";
 import { useAuth } from "@/hooks/use-auth";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -128,6 +129,7 @@ export default function MoreScreen() {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={ticketsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.accent} />}
       >
+        <MovaraHeader compact />
         <Text style={[styles.pageTitle, { color: colors.foreground }]}>More</Text>
 
         {/* Section Tabs */}

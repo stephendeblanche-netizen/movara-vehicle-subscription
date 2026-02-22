@@ -1,8 +1,11 @@
 import { ScreenContainer } from "@/components/screen-container";
+import { MovaraHeader } from "@/components/movara-header";
 import { useAuth } from "@/hooks/use-auth";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { getVehicleImage } from "@/lib/vehicle-images";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import {
   ActivityIndicator,
@@ -98,10 +101,18 @@ export default function VehicleScreen() {
   return (
     <ScreenContainer>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={[styles.pageTitle, { color: colors.foreground }]}>My Vehicle</Text>
+        <MovaraHeader compact />
+        <Text style={[styles.pageTitle, { color: colors.foreground, paddingHorizontal: 20 }]}>My Vehicle</Text>
 
         <View style={[styles.vehicleHero, { backgroundColor: '#243060' }]}>
-          <Text style={styles.heroEmoji}>🚗</Text>
+          {(() => {
+            const img = getVehicleImage(sub.assignedMake || "", sub.assignedModel || "", sub.assignedColour || "");
+            return img ? (
+              <Image source={img} style={styles.heroImage} contentFit="cover" />
+            ) : (
+              <IconSymbol name="car.fill" size={56} color={colors.accent} />
+            );
+          })()}
           <Text style={styles.heroName}>{sub.assignedMake} {sub.assignedModel}</Text>
           <Text style={styles.heroYear}>{sub.assignedYear} · {sub.assignedColour}</Text>
         </View>
@@ -164,8 +175,8 @@ const styles = StyleSheet.create({
   ctaBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
   scrollContent: { padding: 20, gap: 16, paddingBottom: 40 },
   pageTitle: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
-  vehicleHero: { borderRadius: 20, padding: 24, alignItems: "center", gap: 8 },
-  heroEmoji: { fontSize: 48 },
+  vehicleHero: { borderRadius: 20, padding: 24, alignItems: "center", gap: 8, overflow: "hidden" },
+  heroImage: { width: "100%", height: 180, borderRadius: 12 },
   heroName: { fontSize: 22, fontWeight: "800", color: "#fff" },
   heroYear: { fontSize: 14, color: "rgba(255,255,255,0.7)" },
   progressCard: { borderRadius: 16, padding: 20, borderWidth: 1 },

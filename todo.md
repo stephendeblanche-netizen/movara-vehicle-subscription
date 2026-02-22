@@ -105,3 +105,23 @@
 - [x] Fix cancel button not working — replaced Alert.alert with cross-platform Modal for web
 - [x] Overhaul color scheme to match Movara branding (dark navy, gold, blue) across all screens
 - [x] Make Movara name more prominent on all appropriate screens
+
+## New Features (Feb 22)
+- [x] Create Movara branded header component with logo mark
+- [x] Add branded header to Home screen
+- [x] Add branded header to Vehicle screen
+- [x] Add branded header to Payments screen
+- [x] Add branded header to Service screen
+- [x] Add branded header to More screen
+- [x] Add vehicle images to vehicle catalog (vehicle-select screen)
+- [x] Add vehicle images to vehicle detail screen (My Vehicle tab)
+- [x] Add vehicle images to home screen vehicle card
+- [x] Implement backend document upload route with S3 storage
+- [x] Update database schema for document types (id_document, payslip, bank_statement, proof_of_address)
+- [x] Build document upload screen in application flow
+- [x] Support uploading ID document
+- [x] Support uploading payslip
+- [x] Support uploading last 3 months bank statements
+- [x] Support uploading proof of address
+- [x] Integrate document upload into application submission flow
+- [x] Add document upload step to apply flow navigation

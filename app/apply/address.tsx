@@ -91,7 +91,7 @@ export default function AddressScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
           <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
-            <Text style={[styles.stepText, { color: colors.accent }]}>Step 2 of 5</Text>
+            <Text style={[styles.stepText, { color: colors.accent }]}>Step 2 of 6</Text>
           </View>
 
           <View style={styles.fieldGroup}>

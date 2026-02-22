@@ -20,6 +20,8 @@ import {
 } from "react-native";
 import * as Api from "@/lib/_core/api";
 import * as Auth from "@/lib/_core/auth";
+import { MovaraHeader } from "@/components/movara-header";
+import { getVehicleImage } from "@/lib/vehicle-images";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   active: { label: "Active", color: "#4ADE80" },
@@ -221,16 +223,10 @@ export default function HomeScreen() {
           if (item.key === "header") {
             return (
               <View style={styles.header}>
-                <View style={styles.headerRow}>
-                  <View>
-                    <Text style={[styles.greeting, { color: colors.muted }]}>Welcome back,</Text>
-                    <Text style={[styles.userName, { color: colors.foreground }]}>{user?.name || "Subscriber"}</Text>
-                  </View>
-                  <Image
-                    source={require("@/assets/images/icon.png")}
-                    style={styles.headerLogo}
-                    contentFit="contain"
-                  />
+                <MovaraHeader compact />
+                <View style={{ paddingHorizontal: 20, marginTop: 8 }}>
+                  <Text style={[styles.greeting, { color: colors.muted }]}>Welcome back,</Text>
+                  <Text style={[styles.userName, { color: colors.foreground }]}>{user?.name || "Subscriber"}</Text>
                 </View>
               </View>
             );
@@ -247,6 +243,12 @@ export default function HomeScreen() {
                   pressed && { opacity: 0.9 },
                 ]}
               >
+                {(() => {
+                  const img = getVehicleImage(sub!.assignedMake || "", sub!.assignedModel || "", sub!.assignedColour || "");
+                  return img ? (
+                    <Image source={img} style={styles.subCardImage} contentFit="cover" />
+                  ) : null;
+                })()}
                 <View style={styles.subCardHeader}>
                   <Text style={[styles.subCardTitle, { color: colors.accent }]}>
                     {sub!.assignedMake} {sub!.assignedModel}
@@ -490,7 +492,8 @@ const styles = StyleSheet.create({
   headerLogo: { width: 40, height: 40, borderRadius: 10 },
   greeting: { fontSize: 15 },
   userName: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5, marginTop: 2 },
-  subscriptionCard: { borderRadius: 20, padding: 20, borderWidth: 1 },
+  subscriptionCard: { borderRadius: 20, padding: 20, borderWidth: 1, overflow: "hidden" },
+  subCardImage: { width: "100%", height: 140, borderRadius: 12, marginBottom: 12 },
   subCardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   subCardTitle: { fontSize: 20, fontWeight: "700" },
   subCardYear: { fontSize: 14, color: "rgba(255,255,255,0.6)", marginTop: 4 },

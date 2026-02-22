@@ -2,6 +2,8 @@ import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { getVehicleImage } from "@/lib/vehicle-images";
+import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -12,13 +14,6 @@ import {
   View,
   StyleSheet,
 } from "react-native";
-
-const CATEGORY_ICONS: Record<string, string> = {
-  sedan: "🚗",
-  hatchback: "🚙",
-  suv: "🚙",
-  bakkie: "🛻",
-};
 
 export default function VehicleSelectScreen() {
   const colors = useColors();
@@ -77,7 +72,7 @@ export default function VehicleSelectScreen() {
       <View style={{ flex: 1 }}>
         <View style={styles.stepRow}>
           <View style={[styles.stepIndicator, { backgroundColor: colors.accent + "18" }]}>
-            <Text style={[styles.stepText, { color: colors.accent }]}>Step 4 of 5</Text>
+            <Text style={[styles.stepText, { color: colors.accent }]}>Step 4 of 6</Text>
           </View>
         </View>
 
@@ -112,6 +107,7 @@ export default function VehicleSelectScreen() {
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) => {
             const isSelected = selectedId === item.id;
+            const vehicleImg = getVehicleImage(item.make, item.model, item.colour);
             return (
               <Pressable
                 onPress={() => handleSelect(item.id)}
@@ -126,26 +122,40 @@ export default function VehicleSelectScreen() {
                   pressed && { opacity: 0.8 },
                 ]}
               >
-                <View style={styles.vehicleHeader}>
-                  <Text style={styles.vehicleEmoji}>{CATEGORY_ICONS[item.category] || "🚗"}</Text>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.vehicleName, { color: colors.foreground }]}>
-                      {item.make} {item.model}
-                    </Text>
-                    <Text style={[styles.vehicleDetails, { color: colors.muted }]}>
-                      {item.year} · {item.colour} · {item.category}
-                    </Text>
+                {/* Vehicle Image */}
+                {vehicleImg ? (
+                  <Image
+                    source={vehicleImg}
+                    style={styles.vehicleImage}
+                    contentFit="cover"
+                  />
+                ) : (
+                  <View style={[styles.vehicleImagePlaceholder, { backgroundColor: "#1B2444" }]}>
+                    <IconSymbol name="car.fill" size={40} color={colors.accent} />
                   </View>
-                  {isSelected && <IconSymbol name="checkmark.circle.fill" size={24} color={colors.accent} />}
+                )}
+
+                <View style={styles.cardBody}>
+                  <View style={styles.vehicleHeader}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.vehicleName, { color: colors.foreground }]}>
+                        {item.make} {item.model}
+                      </Text>
+                      <Text style={[styles.vehicleDetails, { color: colors.muted }]}>
+                        {item.year} · {item.colour} · {item.category}
+                      </Text>
+                    </View>
+                    {isSelected && <IconSymbol name="checkmark.circle.fill" size={24} color={colors.accent} />}
+                  </View>
+                  <Text style={[styles.vehicleDesc, { color: colors.muted }]}>{item.description}</Text>
+                  <View style={[styles.priceRow, { borderTopColor: colors.border }]}>
+                    <Text style={[styles.priceLabel, { color: colors.muted }]}>Monthly subscription</Text>
+                    <Text style={[styles.priceAmount, { color: colors.accent }]}>R{Number(item.monthlyRate).toLocaleString()}/mo</Text>
+                  </View>
+                  <Text style={[styles.includes, { color: colors.muted }]}>
+                    Includes insurance, maintenance & repairs
+                  </Text>
                 </View>
-                <Text style={[styles.vehicleDesc, { color: colors.muted }]}>{item.description}</Text>
-                <View style={[styles.priceRow, { borderTopColor: colors.border }]}>
-                  <Text style={[styles.priceLabel, { color: colors.muted }]}>Monthly subscription</Text>
-                  <Text style={[styles.priceAmount, { color: colors.accent }]}>R{Number(item.monthlyRate).toLocaleString()}/mo</Text>
-                </View>
-                <Text style={[styles.includes, { color: colors.muted }]}>
-                  Includes insurance, maintenance & repairs
-                </Text>
               </Pressable>
             );
           }}
@@ -164,9 +174,11 @@ const styles = StyleSheet.create({
   filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
   filterText: { fontSize: 13, fontWeight: "600" },
   listContent: { padding: 20, paddingTop: 0, gap: 14 },
-  vehicleCard: { borderRadius: 16, padding: 16 },
+  vehicleCard: { borderRadius: 16, overflow: "hidden" },
+  vehicleImage: { width: "100%", height: 180, backgroundColor: "#1B2444" },
+  vehicleImagePlaceholder: { width: "100%", height: 140, justifyContent: "center", alignItems: "center" },
+  cardBody: { padding: 16 },
   vehicleHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  vehicleEmoji: { fontSize: 32 },
   vehicleName: { fontSize: 17, fontWeight: "700" },
   vehicleDetails: { fontSize: 13, marginTop: 2 },
   vehicleDesc: { fontSize: 13, lineHeight: 20, marginTop: 10 },

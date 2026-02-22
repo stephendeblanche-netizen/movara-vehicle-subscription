@@ -20,6 +20,7 @@ export default function ApplyLayout() {
       <Stack.Screen name="employment" options={{ title: "Employment & Income" }} />
       <Stack.Screen name="vehicle-select" options={{ title: "Choose a Vehicle" }} />
       <Stack.Screen name="review" options={{ title: "Review & Submit" }} />
+      <Stack.Screen name="documents" options={{ title: "Upload Documents" }} />
       <Stack.Screen name="submitted" options={{ title: "Application Submitted", headerShown: false }} />
     </Stack>
   );

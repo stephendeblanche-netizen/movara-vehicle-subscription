@@ -1,4 +1,5 @@
 import { ScreenContainer } from "@/components/screen-container";
+import { MovaraHeader } from "@/components/movara-header";
 import { useAuth } from "@/hooks/use-auth";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -81,7 +82,12 @@ export default function PaymentsScreen() {
         refreshControl={<RefreshControl refreshing={paymentsQuery.isFetching} onRefresh={onRefresh} tintColor={colors.accent} />}
         renderItem={({ item }) => {
           if (item.type === "header") {
-            return <Text style={[styles.pageTitle, { color: colors.foreground }]}>Payments</Text>;
+            return (
+              <View>
+                <MovaraHeader compact />
+                <Text style={[styles.pageTitle, { color: colors.foreground }]}>Payments</Text>
+              </View>
+            );
           }
 
           if (item.type === "summary") {

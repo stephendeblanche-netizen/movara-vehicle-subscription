@@ -1,4 +1,5 @@
 import { ScreenContainer } from "@/components/screen-container";
+import { MovaraHeader } from "@/components/movara-header";
 import { useAuth } from "@/hooks/use-auth";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -114,17 +115,20 @@ export default function MaintenanceScreen() {
         renderItem={({ item }) => {
           if (item.type === "header") {
             return (
-              <View style={styles.headerRow}>
-                <Text style={[styles.pageTitle, { color: colors.foreground }]}>Service & Repairs</Text>
-                {sub && (
-                  <Pressable
-                    onPress={() => setShowModal(true)}
-                    style={({ pressed }) => [styles.addBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.9 }]}
-                  >
-                    <IconSymbol name="plus.circle.fill" size={18} color="#1B2444" />
-                    <Text style={styles.addBtnText}>New Request</Text>
-                  </Pressable>
-                )}
+              <View>
+                <MovaraHeader compact />
+                <View style={styles.headerRow}>
+                  <Text style={[styles.pageTitle, { color: colors.foreground }]}>Service & Repairs</Text>
+                  {sub && (
+                    <Pressable
+                      onPress={() => setShowModal(true)}
+                      style={({ pressed }) => [styles.addBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.9 }]}
+                    >
+                      <IconSymbol name="plus.circle.fill" size={18} color="#1B2444" />
+                      <Text style={styles.addBtnText}>New Request</Text>
+                    </Pressable>
+                  )}
+                </View>
               </View>
             );
           }
