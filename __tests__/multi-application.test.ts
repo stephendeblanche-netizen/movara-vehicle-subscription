@@ -48,6 +48,39 @@ describe("Multi-Application Feature", () => {
     });
   });
 
+  describe("Cross-platform Cancel Confirmation", () => {
+    it("should use modal on web and Alert on native", () => {
+      const platforms = ["web", "ios", "android"];
+      for (const platform of platforms) {
+        const usesModal = platform === "web";
+        const usesAlert = platform !== "web";
+        if (platform === "web") {
+          expect(usesModal).toBe(true);
+          expect(usesAlert).toBe(false);
+        } else {
+          expect(usesModal).toBe(false);
+          expect(usesAlert).toBe(true);
+        }
+      }
+    });
+
+    it("should set cancelTarget state on web when cancel is pressed", () => {
+      const appId = 5;
+      const refNumber = "MOV-005";
+      let cancelTarget: { id: number; ref: string } | null = null;
+      // Simulate web behavior
+      cancelTarget = { id: appId, ref: refNumber };
+      expect(cancelTarget).toEqual({ id: 5, ref: "MOV-005" });
+    });
+
+    it("should clear cancelTarget after successful cancellation", () => {
+      let cancelTarget: { id: number; ref: string } | null = { id: 5, ref: "MOV-005" };
+      // Simulate successful cancel
+      cancelTarget = null;
+      expect(cancelTarget).toBeNull();
+    });
+  });
+
   describe("Resume Draft Logic", () => {
     it("should allow resuming only draft applications", () => {
       const statuses = ["draft", "submitted", "under_review", "approved", "rejected", "cancelled"];

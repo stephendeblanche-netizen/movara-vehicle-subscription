@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Modal,
   Pressable,
   RefreshControl,
   Text,
@@ -51,6 +52,8 @@ export default function HomeScreen() {
   }, [subscriptionQuery, applicationsQuery]);
 
   const [guestLoading, setGuestLoading] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<{ id: number; ref: string } | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   const handleGuestLogin = useCallback(async () => {
     setGuestLoading(true);
@@ -78,28 +81,47 @@ export default function HomeScreen() {
     }
   }, [refresh]);
 
-  const handleCancel = useCallback(
+  const handleCancelPress = useCallback(
     (appId: number, refNumber: string) => {
-      Alert.alert(
-        "Cancel Application",
-        `Are you sure you want to cancel application ${refNumber}? This action cannot be undone.`,
-        [
-          { text: "Keep Application", style: "cancel" },
-          {
-            text: "Cancel Application",
-            style: "destructive",
-            onPress: async () => {
-              try {
-                await cancelMutation.mutateAsync({ applicationId: appId });
-                utils.applications.listAll.invalidate();
-                Alert.alert("Cancelled", "Your application has been cancelled.");
-              } catch (e: any) {
-                Alert.alert("Error", e.message || "Failed to cancel application.");
-              }
+      if (Platform.OS === "web") {
+        setCancelTarget({ id: appId, ref: refNumber });
+      } else {
+        Alert.alert(
+          "Cancel Application",
+          `Are you sure you want to cancel application ${refNumber}? This action cannot be undone.`,
+          [
+            { text: "Keep Application", style: "cancel" },
+            {
+              text: "Cancel Application",
+              style: "destructive",
+              onPress: () => confirmCancel(appId),
             },
-          },
-        ]
-      );
+          ]
+        );
+      }
+    },
+    []
+  );
+
+  const confirmCancel = useCallback(
+    async (appId: number) => {
+      setCancelling(true);
+      try {
+        await cancelMutation.mutateAsync({ applicationId: appId });
+        utils.applications.listAll.invalidate();
+        setCancelTarget(null);
+        if (Platform.OS !== "web") {
+          Alert.alert("Cancelled", "Your application has been cancelled.");
+        }
+      } catch (e: any) {
+        if (Platform.OS === "web") {
+          setCancelTarget(null);
+        } else {
+          Alert.alert("Error", e.message || "Failed to cancel application.");
+        }
+      } finally {
+        setCancelling(false);
+      }
     },
     [cancelMutation, utils]
   );
@@ -284,8 +306,8 @@ export default function HomeScreen() {
                   )}
                   {canCancel && (
                     <Pressable
-                      onPress={() => handleCancel(appData.id, appData.referenceNumber)}
-                      disabled={cancelMutation.isPending}
+                      onPress={() => handleCancelPress(appData.id, appData.referenceNumber)}
+                      disabled={cancelMutation.isPending || cancelling}
                       style={({ pressed }) => [
                         styles.appCancelBtn,
                         { borderColor: colors.error },
@@ -390,6 +412,56 @@ export default function HomeScreen() {
           return null;
         }}
       />
+
+      {/* Cross-platform cancel confirmation modal for web */}
+      <Modal
+        visible={!!cancelTarget}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCancelTarget(null)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => !cancelling && setCancelTarget(null)}
+        >
+          <Pressable style={[styles.modalContent, { backgroundColor: colors.surface }]} onPress={() => {}}>
+            <IconSymbol name="xmark.circle.fill" size={48} color={colors.error} />
+            <Text style={[styles.modalTitle, { color: colors.foreground }]}>Cancel Application?</Text>
+            <Text style={[styles.modalMessage, { color: colors.muted }]}>
+              Are you sure you want to cancel application {cancelTarget?.ref}? This action cannot be undone.
+            </Text>
+            <View style={styles.modalActions}>
+              <Pressable
+                onPress={() => setCancelTarget(null)}
+                disabled={cancelling}
+                style={({ pressed }) => [
+                  styles.modalKeepBtn,
+                  { borderColor: colors.border },
+                  pressed && { opacity: 0.7 },
+                ]}
+              >
+                <Text style={[styles.modalKeepText, { color: colors.foreground }]}>Keep Application</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => cancelTarget && confirmCancel(cancelTarget.id)}
+                disabled={cancelling}
+                style={({ pressed }) => [
+                  styles.modalCancelBtn,
+                  { backgroundColor: colors.error },
+                  pressed && { opacity: 0.8 },
+                  cancelling && { opacity: 0.6 },
+                ]}
+              >
+                {cancelling ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <Text style={styles.modalCancelText}>Cancel Application</Text>
+                )}
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -442,4 +514,13 @@ const styles = StyleSheet.create({
   cancelledRef: { fontSize: 12, marginTop: 2 },
   guestButton: { marginTop: 12, height: 56, paddingHorizontal: 40, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
   guestButtonText: { fontSize: 17, fontWeight: "700" },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center", padding: 24 },
+  modalContent: { borderRadius: 20, padding: 28, alignItems: "center", gap: 12, width: "100%", maxWidth: 360, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 8 },
+  modalTitle: { fontSize: 20, fontWeight: "700", marginTop: 4 },
+  modalMessage: { fontSize: 15, textAlign: "center", lineHeight: 22 },
+  modalActions: { flexDirection: "column", gap: 10, width: "100%", marginTop: 8 },
+  modalCancelBtn: { height: 48, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  modalCancelText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  modalKeepBtn: { height: 48, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
+  modalKeepText: { fontSize: 16, fontWeight: "600" },
 });

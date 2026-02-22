@@ -102,3 +102,4 @@
 - [x] Show list of all applications on home screen
 - [x] Allow starting a new application when others exist
 - [x] Update apply flow to work with specific application ID
+- [x] Fix cancel button not working — replaced Alert.alert with cross-platform Modal for web
