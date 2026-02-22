@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -88,12 +89,14 @@ export default function HomeScreen() {
     return (
       <ScreenContainer className="p-6">
         <View style={styles.center}>
-          <View style={[styles.heroIcon, { backgroundColor: colors.primary + "12" }]}>
-            <IconSymbol name="car.fill" size={48} color={colors.primary} />
-          </View>
-          <Text style={[styles.heroTitle, { color: colors.foreground }]}>DriveSubscribe</Text>
+          <Image
+            source={require("@/assets/images/icon.png")}
+            style={styles.heroLogo}
+            contentFit="contain"
+          />
+          <Text style={[styles.heroTitle, { color: colors.foreground }]}>Movara</Text>
           <Text style={[styles.heroSubtitle, { color: colors.muted }]}>
-            Get on the road with a simple monthly subscription. Insurance, maintenance and repairs all included.
+            Your road to mobility starts here. Insurance, maintenance and repairs all included in your monthly subscription.
           </Text>
           <Pressable
             onPress={() => router.push("/login")}
@@ -304,6 +307,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   heroIcon: { width: 96, height: 96, borderRadius: 24, justifyContent: "center", alignItems: "center", marginBottom: 24 },
+  heroLogo: { width: 120, height: 120, borderRadius: 24, marginBottom: 24 },
   heroTitle: { fontSize: 32, fontWeight: "800", letterSpacing: -0.5 },
   heroSubtitle: { fontSize: 16, textAlign: "center", marginTop: 12, lineHeight: 24, paddingHorizontal: 20 },
   ctaButton: { marginTop: 32, height: 56, paddingHorizontal: 40, borderRadius: 16, justifyContent: "center", alignItems: "center" },

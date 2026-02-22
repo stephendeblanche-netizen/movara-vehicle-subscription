@@ -95,3 +95,5 @@
 - [x] Add guest/demo login shortcut to bypass OAuth for testing
 - [x] Fix guest login not working reliably (switched to localStorage token-based auth on web)
 - [x] Update vehicle subscription prices to R12,500 – R15,500 range
+- [x] Fix preview mode stuck on "Loading preview, please wait..." (server restart resolved it)
+- [x] Rebrand app to Movara (Powered by Sfera) — update app name, logo, theme colors, and all UI references

@@ -80,9 +80,9 @@ export default function LoginScreen() {
             style={styles.logo}
             contentFit="contain"
           />
-          <Text style={[styles.title, { color: colors.foreground }]}>DriveSubscribe</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>Movara</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
-            Drive Now. Pay Monthly.
+            Powered by Sfera
           </Text>
         </View>
 

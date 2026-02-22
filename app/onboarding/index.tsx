@@ -12,19 +12,19 @@ const SLIDES = [
     icon: "car.fill" as const,
     title: "Drive Your Way",
     subtitle: "Choose from a range of quality vehicles and get on the road with a simple monthly subscription.",
-    color: "#1B4D6E",
+    color: "#1B2444",
   },
   {
     icon: "shield.fill" as const,
     title: "Everything Included",
     subtitle: "Insurance, maintenance, and repairs are all covered. No hidden costs or surprises.",
-    color: "#E8722A",
+    color: "#C9A84C",
   },
   {
     icon: "creditcard.fill" as const,
     title: "Simple Payments",
     subtitle: "One affordable monthly payment over 36 months. No credit check hassles — we're here to help.",
-    color: "#16A34A",
+    color: "#3B7DD8",
   },
 ];
 
