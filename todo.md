@@ -137,3 +137,11 @@
 - [x] Remove multi-factor authentication from the app (removed OAuth sign-in from all 6 screens, guest login is now primary)
 - [x] Fix broken links / "Uncaught Error" on most menu options (hardened DB pool with retry, fixed 26 TS errors, added ErrorBoundary, increased query retries)
 - [x] Fix "An Unexpected Error occurred" showing on various screens (moved hooks before conditional returns in 4 screens: payments, vehicle, maintenance, more)
+
+## New Features (Feb 23)
+- [x] Add inline form validation to Personal Information form
+- [x] Add inline form validation to Address Details form
+- [x] Add inline form validation to Employment & Income form
+- [x] Auto-populate date of birth from SA ID number
+- [x] Create SA ID number parser utility (lib/sa-id.ts) with Luhn checksum validation
+- [x] Add SA ID parser unit tests (11 tests)

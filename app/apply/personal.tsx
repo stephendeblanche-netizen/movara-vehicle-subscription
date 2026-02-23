@@ -1,6 +1,7 @@
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
+import { parseSAId } from "@/lib/sa-id";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -24,7 +25,6 @@ export default function PersonalInfoScreen() {
     { id: applicationId! },
     { enabled: !!applicationId }
   );
-  // Fallback: if no applicationId param, try to get the latest draft
   const fallbackQuery = trpc.applications.get.useQuery(undefined, {
     enabled: !applicationId,
   });
@@ -43,6 +43,8 @@ export default function PersonalInfoScreen() {
   });
   const [formLoaded, setFormLoaded] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [idInfo, setIdInfo] = useState<string | null>(null);
 
   useEffect(() => {
     if (app && !formLoaded) {
@@ -58,19 +60,125 @@ export default function PersonalInfoScreen() {
     }
   }, [app, formLoaded]);
 
-  const validate = useCallback(() => {
-    const e: Record<string, string> = {};
-    if (!form.firstName.trim()) e.firstName = "First name is required";
-    if (!form.lastName.trim()) e.lastName = "Last name is required";
-    if (!form.idNumber.trim()) e.idNumber = "ID number is required";
-    if (!form.phone.trim()) e.phone = "Phone number is required";
-    if (!form.email.trim()) e.email = "Email is required";
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  }, [form]);
+  // Auto-populate DOB when ID number changes
+  useEffect(() => {
+    if (form.idNumber.length === 13) {
+      const parsed = parseSAId(form.idNumber);
+      if (parsed) {
+        setForm((p) => ({ ...p, dateOfBirth: parsed.dateOfBirth }));
+        setIdInfo(
+          `${parsed.gender === "male" ? "Male" : "Female"} · ${parsed.isCitizen ? "SA Citizen" : "Permanent Resident"}${!parsed.isValid ? " · Invalid checksum" : ""}`
+        );
+        // Clear DOB error if it was set
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next.dateOfBirth;
+          return next;
+        });
+      } else {
+        setIdInfo(null);
+      }
+    } else {
+      setIdInfo(null);
+    }
+  }, [form.idNumber]);
+
+  // Validate a single field
+  const validateField = useCallback(
+    (field: string, value: string): string | null => {
+      switch (field) {
+        case "firstName":
+          if (!value.trim()) return "First name is required";
+          if (value.trim().length < 2) return "First name must be at least 2 characters";
+          return null;
+        case "lastName":
+          if (!value.trim()) return "Last name is required";
+          if (value.trim().length < 2) return "Last name must be at least 2 characters";
+          return null;
+        case "idNumber":
+          if (!value.trim()) return "ID number is required";
+          if (!/^\d+$/.test(value.replace(/\s/g, ""))) return "ID number must contain only digits";
+          if (value.replace(/\s/g, "").length !== 13) return "ID number must be exactly 13 digits";
+          const parsed = parseSAId(value);
+          if (!parsed) return "Invalid ID number — could not parse date of birth";
+          if (!parsed.isValid) return "Invalid ID number — checksum failed";
+          return null;
+        case "phone":
+          if (!value.trim()) return "Phone number is required";
+          const phoneClean = value.replace(/[\s\-()]/g, "");
+          if (!/^\+?\d{10,12}$/.test(phoneClean)) return "Enter a valid SA phone number (e.g. 082 123 4567)";
+          return null;
+        case "email":
+          if (!value.trim()) return "Email address is required";
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return "Enter a valid email address";
+          return null;
+        case "dateOfBirth":
+          if (!value.trim()) return "Date of birth is required";
+          if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value.trim())) return "Use DD/MM/YYYY format";
+          return null;
+        default:
+          return null;
+      }
+    },
+    []
+  );
+
+  // Handle field blur — validate on blur
+  const handleBlur = useCallback(
+    (field: string) => {
+      setTouched((prev) => ({ ...prev, [field]: true }));
+      const error = validateField(field, form[field as keyof typeof form]);
+      setErrors((prev) => {
+        const next = { ...prev };
+        if (error) {
+          next[field] = error;
+        } else {
+          delete next[field];
+        }
+        return next;
+      });
+    },
+    [form, validateField]
+  );
+
+  // Handle field change — clear error when user starts typing
+  const handleChange = useCallback(
+    (field: string, value: string) => {
+      setForm((p) => ({ ...p, [field]: value }));
+      // Clear error immediately when user types (if field was touched)
+      if (touched[field] && errors[field]) {
+        const error = validateField(field, value);
+        setErrors((prev) => {
+          const next = { ...prev };
+          if (error) {
+            next[field] = error;
+          } else {
+            delete next[field];
+          }
+          return next;
+        });
+      }
+    },
+    [touched, errors, validateField]
+  );
+
+  // Validate all fields on submit
+  const validateAll = useCallback(() => {
+    const fields = ["firstName", "lastName", "idNumber", "dateOfBirth", "phone", "email"];
+    const newErrors: Record<string, string> = {};
+    const newTouched: Record<string, boolean> = {};
+    for (const field of fields) {
+      newTouched[field] = true;
+      const error = validateField(field, form[field as keyof typeof form]);
+      if (error) newErrors[field] = error;
+    }
+    setTouched(newTouched);
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }, [form, validateField]);
 
   const handleNext = useCallback(async () => {
-    if (!validate() || !appId) return;
+    if (!validateAll() || !appId) return;
     try {
       await updateMutation.mutateAsync({
         applicationId: appId,
@@ -81,11 +189,15 @@ export default function PersonalInfoScreen() {
     } catch (err) {
       console.error("Failed to save personal info:", err);
     }
-  }, [form, appId, validate, updateMutation]);
+  }, [form, appId, validateAll, updateMutation]);
 
   const inputStyle = (field: string) => [
     styles.input,
-    { backgroundColor: "#0F1629", borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
+    {
+      backgroundColor: "#0F1629",
+      borderColor: touched[field] && errors[field] ? colors.error : touched[field] && !errors[field] ? colors.success : colors.border,
+      color: colors.foreground,
+    },
   ];
 
   return (
@@ -97,86 +209,104 @@ export default function PersonalInfoScreen() {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>First Name</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>First Name <Text style={{ color: colors.error }}>*</Text></Text>
             <TextInput
               style={inputStyle("firstName")}
               value={form.firstName}
-              onChangeText={(v) => setForm((p) => ({ ...p, firstName: v }))}
+              onChangeText={(v) => handleChange("firstName", v)}
+              onBlur={() => handleBlur("firstName")}
               placeholder="Enter your first name"
               placeholderTextColor={colors.muted}
               autoCapitalize="words"
               returnKeyType="next"
             />
-            {errors.firstName && <Text style={[styles.errorText, { color: colors.error }]}>{errors.firstName}</Text>}
+            {touched.firstName && errors.firstName && <Text style={[styles.errorText, { color: colors.error }]}>{errors.firstName}</Text>}
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>Last Name</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>Last Name <Text style={{ color: colors.error }}>*</Text></Text>
             <TextInput
               style={inputStyle("lastName")}
               value={form.lastName}
-              onChangeText={(v) => setForm((p) => ({ ...p, lastName: v }))}
+              onChangeText={(v) => handleChange("lastName", v)}
+              onBlur={() => handleBlur("lastName")}
               placeholder="Enter your last name"
               placeholderTextColor={colors.muted}
               autoCapitalize="words"
               returnKeyType="next"
             />
-            {errors.lastName && <Text style={[styles.errorText, { color: colors.error }]}>{errors.lastName}</Text>}
+            {touched.lastName && errors.lastName && <Text style={[styles.errorText, { color: colors.error }]}>{errors.lastName}</Text>}
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>ID Number</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>SA ID Number <Text style={{ color: colors.error }}>*</Text></Text>
             <TextInput
               style={inputStyle("idNumber")}
               value={form.idNumber}
-              onChangeText={(v) => setForm((p) => ({ ...p, idNumber: v }))}
+              onChangeText={(v) => handleChange("idNumber", v.replace(/[^0-9]/g, "").slice(0, 13))}
+              onBlur={() => handleBlur("idNumber")}
               placeholder="e.g. 9001015009087"
               placeholderTextColor={colors.muted}
               keyboardType="number-pad"
+              maxLength={13}
               returnKeyType="next"
             />
-            {errors.idNumber && <Text style={[styles.errorText, { color: colors.error }]}>{errors.idNumber}</Text>}
+            {touched.idNumber && errors.idNumber && <Text style={[styles.errorText, { color: colors.error }]}>{errors.idNumber}</Text>}
+            {idInfo && !errors.idNumber && (
+              <Text style={[styles.helperText, { color: colors.success }]}>{idInfo}</Text>
+            )}
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>Date of Birth</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>Date of Birth <Text style={{ color: colors.error }}>*</Text></Text>
             <TextInput
-              style={inputStyle("dateOfBirth")}
+              style={[
+                ...inputStyle("dateOfBirth"),
+                idInfo ? { opacity: 0.7 } : {},
+              ]}
               value={form.dateOfBirth}
-              onChangeText={(v) => setForm((p) => ({ ...p, dateOfBirth: v }))}
+              onChangeText={(v) => handleChange("dateOfBirth", v)}
+              onBlur={() => handleBlur("dateOfBirth")}
               placeholder="DD/MM/YYYY"
               placeholderTextColor={colors.muted}
+              editable={!idInfo}
               returnKeyType="next"
             />
+            {idInfo && (
+              <Text style={[styles.helperText, { color: colors.muted }]}>Auto-filled from ID number</Text>
+            )}
+            {touched.dateOfBirth && errors.dateOfBirth && <Text style={[styles.errorText, { color: colors.error }]}>{errors.dateOfBirth}</Text>}
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>Phone Number</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>Phone Number <Text style={{ color: colors.error }}>*</Text></Text>
             <TextInput
               style={inputStyle("phone")}
               value={form.phone}
-              onChangeText={(v) => setForm((p) => ({ ...p, phone: v }))}
+              onChangeText={(v) => handleChange("phone", v)}
+              onBlur={() => handleBlur("phone")}
               placeholder="e.g. 082 123 4567"
               placeholderTextColor={colors.muted}
               keyboardType="phone-pad"
               returnKeyType="next"
             />
-            {errors.phone && <Text style={[styles.errorText, { color: colors.error }]}>{errors.phone}</Text>}
+            {touched.phone && errors.phone && <Text style={[styles.errorText, { color: colors.error }]}>{errors.phone}</Text>}
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>Email Address</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>Email Address <Text style={{ color: colors.error }}>*</Text></Text>
             <TextInput
               style={inputStyle("email")}
               value={form.email}
-              onChangeText={(v) => setForm((p) => ({ ...p, email: v }))}
+              onChangeText={(v) => handleChange("email", v)}
+              onBlur={() => handleBlur("email")}
               placeholder="you@example.com"
               placeholderTextColor={colors.muted}
               keyboardType="email-address"
               autoCapitalize="none"
               returnKeyType="done"
             />
-            {errors.email && <Text style={[styles.errorText, { color: colors.error }]}>{errors.email}</Text>}
+            {touched.email && errors.email && <Text style={[styles.errorText, { color: colors.error }]}>{errors.email}</Text>}
           </View>
 
           <Pressable
@@ -209,6 +339,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: "600" },
   input: { height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, fontSize: 16 },
   errorText: { fontSize: 12, marginTop: 2 },
+  helperText: { fontSize: 12, marginTop: 4 },
   nextButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", marginTop: 8 },
   nextButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
 });

@@ -44,6 +44,7 @@ export default function EmploymentScreen() {
   });
   const [formLoaded, setFormLoaded] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (app && !formLoaded) {
@@ -56,17 +57,117 @@ export default function EmploymentScreen() {
     }
   }, [app, formLoaded]);
 
-  const validate = useCallback(() => {
-    const e: Record<string, string> = {};
-    if (!form.employmentType) e.employmentType = "Please select your employment status";
-    if (form.employmentType === "employed" && !form.employerName.trim()) e.employerName = "Employer name is required";
-    if (!form.monthlyIncome) e.monthlyIncome = "Monthly income is required";
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  }, [form]);
+  // Validate a single field
+  const validateField = useCallback(
+    (field: string, value: string, currentForm?: typeof form): string | null => {
+      const f = currentForm || form;
+      switch (field) {
+        case "employmentType":
+          if (!value) return "Please select your employment status";
+          return null;
+        case "employerName":
+          if ((f.employmentType === "employed" || f.employmentType === "self_employed") && !value.trim()) {
+            return f.employmentType === "self_employed" ? "Business name is required" : "Employer name is required";
+          }
+          return null;
+        case "monthlyIncome":
+          if (!value.trim()) return "Monthly income is required";
+          const amount = parseFloat(value.replace(/[^0-9.]/g, ""));
+          if (isNaN(amount)) return "Enter a valid amount";
+          if (amount < 0) return "Income cannot be negative";
+          if (amount > 10000000) return "Please enter a realistic amount";
+          return null;
+        default:
+          return null;
+      }
+    },
+    [form]
+  );
+
+  // Handle field blur
+  const handleBlur = useCallback(
+    (field: string) => {
+      setTouched((prev) => ({ ...prev, [field]: true }));
+      const error = validateField(field, form[field as keyof typeof form]);
+      setErrors((prev) => {
+        const next = { ...prev };
+        if (error) {
+          next[field] = error;
+        } else {
+          delete next[field];
+        }
+        return next;
+      });
+    },
+    [form, validateField]
+  );
+
+  // Handle field change
+  const handleChange = useCallback(
+    (field: string, value: string) => {
+      setForm((p) => ({ ...p, [field]: value }));
+      if (touched[field] && errors[field]) {
+        const error = validateField(field, value);
+        setErrors((prev) => {
+          const next = { ...prev };
+          if (error) {
+            next[field] = error;
+          } else {
+            delete next[field];
+          }
+          return next;
+        });
+      }
+    },
+    [touched, errors, validateField]
+  );
+
+  // Handle employment type selection
+  const handleEmploymentSelect = useCallback(
+    (value: string) => {
+      const newForm = { ...form, employmentType: value };
+      setForm(newForm);
+      setTouched((prev) => ({ ...prev, employmentType: true }));
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next.employmentType;
+        // Clear employer name error if switching to type that doesn't need it
+        if (value !== "employed" && value !== "self_employed") {
+          delete next.employerName;
+        }
+        return next;
+      });
+    },
+    [form]
+  );
+
+  // Format income for display
+  const formatIncome = useCallback((value: string): string => {
+    const num = parseFloat(value.replace(/[^0-9.]/g, ""));
+    if (isNaN(num)) return "";
+    return `R ${num.toLocaleString("en-ZA")}`;
+  }, []);
+
+  // Validate all fields on submit
+  const validateAll = useCallback(() => {
+    const fields = ["employmentType", "monthlyIncome"];
+    if (form.employmentType === "employed" || form.employmentType === "self_employed") {
+      fields.push("employerName");
+    }
+    const newErrors: Record<string, string> = {};
+    const newTouched: Record<string, boolean> = {};
+    for (const field of fields) {
+      newTouched[field] = true;
+      const error = validateField(field, form[field as keyof typeof form], form);
+      if (error) newErrors[field] = error;
+    }
+    setTouched((prev) => ({ ...prev, ...newTouched }));
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }, [form, validateField]);
 
   const handleNext = useCallback(async () => {
-    if (!validate() || !appId) return;
+    if (!validateAll() || !appId) return;
     try {
       await updateMutation.mutateAsync({
         applicationId: appId,
@@ -77,11 +178,15 @@ export default function EmploymentScreen() {
     } catch (err) {
       console.error("Failed to save employment:", err);
     }
-  }, [form, appId, validate, updateMutation]);
+  }, [form, appId, validateAll, updateMutation]);
 
   const inputStyle = (field: string) => [
     styles.input,
-    { backgroundColor: "#0F1629", borderColor: errors[field] ? colors.error : colors.border, color: colors.foreground },
+    {
+      backgroundColor: "#0F1629",
+      borderColor: touched[field] && errors[field] ? colors.error : touched[field] && !errors[field] && form[field as keyof typeof form] ? colors.success : colors.border,
+      color: colors.foreground,
+    },
   ];
 
   return (
@@ -93,16 +198,16 @@ export default function EmploymentScreen() {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>Employment Status</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>Employment Status <Text style={{ color: colors.error }}>*</Text></Text>
             <View style={styles.optionsGrid}>
               {EMPLOYMENT_TYPES.map((type) => (
                 <Pressable
                   key={type.value}
-                  onPress={() => setForm((p) => ({ ...p, employmentType: type.value }))}
+                  onPress={() => handleEmploymentSelect(type.value)}
                   style={({ pressed }) => [
                     styles.optionCard,
                     {
-                      borderColor: form.employmentType === type.value ? colors.accent : colors.border,
+                      borderColor: form.employmentType === type.value ? colors.accent : touched.employmentType && errors.employmentType ? colors.error : colors.border,
                       backgroundColor: form.employmentType === type.value ? colors.accent + "18" : "#0F1629",
                     },
                     pressed && { opacity: 0.7 },
@@ -114,41 +219,50 @@ export default function EmploymentScreen() {
                 </Pressable>
               ))}
             </View>
-            {errors.employmentType && <Text style={[styles.errorText, { color: colors.error }]}>{errors.employmentType}</Text>}
+            {touched.employmentType && errors.employmentType && <Text style={[styles.errorText, { color: colors.error }]}>{errors.employmentType}</Text>}
           </View>
 
           {(form.employmentType === "employed" || form.employmentType === "self_employed") && (
             <View style={styles.fieldGroup}>
               <Text style={[styles.label, { color: colors.foreground }]}>
-                {form.employmentType === "self_employed" ? "Business Name" : "Employer Name"}
+                {form.employmentType === "self_employed" ? "Business Name" : "Employer Name"} <Text style={{ color: colors.error }}>*</Text>
               </Text>
               <TextInput
                 style={inputStyle("employerName")}
                 value={form.employerName}
-                onChangeText={(v) => setForm((p) => ({ ...p, employerName: v }))}
+                onChangeText={(v) => handleChange("employerName", v)}
+                onBlur={() => handleBlur("employerName")}
                 placeholder={form.employmentType === "self_employed" ? "Your business name" : "Your employer's name"}
                 placeholderTextColor={colors.muted}
                 returnKeyType="next"
               />
-              {errors.employerName && <Text style={[styles.errorText, { color: colors.error }]}>{errors.employerName}</Text>}
+              {touched.employerName && errors.employerName && <Text style={[styles.errorText, { color: colors.error }]}>{errors.employerName}</Text>}
             </View>
           )}
 
           <View style={styles.fieldGroup}>
-            <Text style={[styles.label, { color: colors.foreground }]}>Monthly Income (Rands)</Text>
+            <Text style={[styles.label, { color: colors.foreground }]}>Monthly Income (Rands) <Text style={{ color: colors.error }}>*</Text></Text>
             <TextInput
               style={inputStyle("monthlyIncome")}
               value={form.monthlyIncome}
-              onChangeText={(v) => setForm((p) => ({ ...p, monthlyIncome: v.replace(/[^0-9.]/g, "") }))}
+              onChangeText={(v) => handleChange("monthlyIncome", v.replace(/[^0-9.]/g, ""))}
+              onBlur={() => handleBlur("monthlyIncome")}
               placeholder="e.g. 15000"
               placeholderTextColor={colors.muted}
               keyboardType="decimal-pad"
               returnKeyType="done"
             />
-            {errors.monthlyIncome && <Text style={[styles.errorText, { color: colors.error }]}>{errors.monthlyIncome}</Text>}
-            <Text style={[styles.helperText, { color: colors.muted }]}>
-              Your gross monthly income before deductions
-            </Text>
+            {touched.monthlyIncome && errors.monthlyIncome && <Text style={[styles.errorText, { color: colors.error }]}>{errors.monthlyIncome}</Text>}
+            {form.monthlyIncome && !errors.monthlyIncome && (
+              <Text style={[styles.helperText, { color: colors.muted }]}>
+                {formatIncome(form.monthlyIncome)} gross monthly income before deductions
+              </Text>
+            )}
+            {!form.monthlyIncome && (
+              <Text style={[styles.helperText, { color: colors.muted }]}>
+                Your gross monthly income before deductions
+              </Text>
+            )}
           </View>
 
           <Pressable
