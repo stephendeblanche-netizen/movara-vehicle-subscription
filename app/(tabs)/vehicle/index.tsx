@@ -28,17 +28,6 @@ export default function VehicleScreen() {
   const sub = subQuery.data;
   const app = appQuery.data;
 
-  if (authLoading || subQuery.isLoading) {
-    return (
-      <ScreenContainer>
-        <MovaraHeader compact />
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.accent} />
-        </View>
-      </ScreenContainer>
-    );
-  }
-
   const [signingIn, setSigningIn] = useState(false);
   const handleSignIn = useCallback(async () => {
     setSigningIn(true);
@@ -57,6 +46,17 @@ export default function VehicleScreen() {
       } else { setSigningIn(false); }
     } catch { setSigningIn(false); }
   }, [refresh]);
+
+  if (authLoading || subQuery.isLoading) {
+    return (
+      <ScreenContainer>
+        <MovaraHeader compact />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.accent} />
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   if (!isAuthenticated) {
     return (

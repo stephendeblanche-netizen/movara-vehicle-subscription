@@ -68,6 +68,25 @@ export default function MoreScreen() {
     ]);
   }, [logout]);
 
+  const [signingIn, setSigningIn] = useState(false);
+  const handleSignIn = useCallback(async () => {
+    setSigningIn(true);
+    try {
+      const result = await Api.guestLogin();
+      if (result) {
+        await Auth.setSessionToken(result.sessionToken);
+        if (result.user) {
+          await Auth.setUserInfo({
+            id: result.user.id, openId: result.user.openId, name: result.user.name,
+            email: result.user.email, loginMethod: result.user.loginMethod,
+            lastSignedIn: new Date(result.user.lastSignedIn || Date.now()),
+          });
+        }
+        refresh();
+      } else { setSigningIn(false); }
+    } catch { setSigningIn(false); }
+  }, [refresh]);
+
   const handleSubmitTicket = useCallback(async () => {
     if (!supportForm.subject || !supportForm.description || !supportForm.category) {
       Alert.alert("Error", "Please fill in all fields.");
@@ -101,25 +120,6 @@ export default function MoreScreen() {
       </ScreenContainer>
     );
   }
-
-  const [signingIn, setSigningIn] = useState(false);
-  const handleSignIn = useCallback(async () => {
-    setSigningIn(true);
-    try {
-      const result = await Api.guestLogin();
-      if (result) {
-        await Auth.setSessionToken(result.sessionToken);
-        if (result.user) {
-          await Auth.setUserInfo({
-            id: result.user.id, openId: result.user.openId, name: result.user.name,
-            email: result.user.email, loginMethod: result.user.loginMethod,
-            lastSignedIn: new Date(result.user.lastSignedIn || Date.now()),
-          });
-        }
-        refresh();
-      } else { setSigningIn(false); }
-    } catch { setSigningIn(false); }
-  }, [refresh]);
 
   if (!isAuthenticated) {
     return (

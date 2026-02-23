@@ -33,21 +33,6 @@ export default function PaymentsScreen() {
   const payments = paymentsQuery.data ?? [];
   const sub = subQuery.data;
 
-  const onRefresh = useCallback(() => {
-    paymentsQuery.refetch();
-    subQuery.refetch();
-  }, [paymentsQuery, subQuery]);
-
-  if (authLoading) {
-    return (
-      <ScreenContainer className="p-6">
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.accent} />
-        </View>
-      </ScreenContainer>
-    );
-  }
-
   const [signingIn, setSigningIn] = useState(false);
   const handleSignIn = useCallback(async () => {
     setSigningIn(true);
@@ -66,6 +51,21 @@ export default function PaymentsScreen() {
       } else { setSigningIn(false); }
     } catch { setSigningIn(false); }
   }, [refresh]);
+
+  const onRefresh = useCallback(() => {
+    paymentsQuery.refetch();
+    subQuery.refetch();
+  }, [paymentsQuery, subQuery]);
+
+  if (authLoading) {
+    return (
+      <ScreenContainer className="p-6">
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.accent} />
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   if (!isAuthenticated) {
     return (

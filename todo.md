@@ -136,3 +136,4 @@
 - [x] Fix preview stuck on "Loading preview, please wait..." (recurring — compressed all images to <80KB, added retry logic for appDevServerReady signal)
 - [x] Remove multi-factor authentication from the app (removed OAuth sign-in from all 6 screens, guest login is now primary)
 - [x] Fix broken links / "Uncaught Error" on most menu options (hardened DB pool with retry, fixed 26 TS errors, added ErrorBoundary, increased query retries)
+- [x] Fix "An Unexpected Error occurred" showing on various screens (moved hooks before conditional returns in 4 screens: payments, vehicle, maintenance, more)
