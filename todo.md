@@ -133,3 +133,4 @@
 - [x] Fix missing Movara logo header on Vehicle screen (added to all 3 states: loading, not auth, no sub)
 - [x] Add Documents management screen in More tab for uploading documents after application
 - [x] Fix preview stuck on "Loading preview, please wait..." screen (converted .webp/.png vehicle images to .jpg, cleared Metro cache)
+- [x] Fix preview stuck on "Loading preview, please wait..." (recurring — compressed all images to <80KB, added retry logic for appDevServerReady signal)

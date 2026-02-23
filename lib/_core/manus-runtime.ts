@@ -101,7 +101,9 @@ export function subscribeSafeAreaInsets(callback: SafeAreaCallback): () => void 
 }
 
 /**
- * Initialize Manus Runtime - just notifies parent that app is ready
+ * Initialize Manus Runtime - notifies parent that app is ready.
+ * Sends the ready signal multiple times with delays to handle race conditions
+ * where the parent container may not be listening when the first signal is sent.
  */
 export function initManusRuntime(): void {
   if (!isWeb() || !isInIframe()) return;
@@ -110,7 +112,18 @@ export function initManusRuntime(): void {
 
   log("initManusRuntime called");
   window.addEventListener("message", handleMessage);
+
+  // Send ready signal immediately
   sendToParent("appDevServerReady", {});
+
+  // Retry sending ready signal several times to handle race conditions
+  // The parent container may not be ready to receive the message immediately
+  const retryDelays = [100, 300, 600, 1000, 2000, 4000];
+  retryDelays.forEach((delay) => {
+    setTimeout(() => {
+      sendToParent("appDevServerReady", {});
+    }, delay);
+  });
 }
 
 /**
