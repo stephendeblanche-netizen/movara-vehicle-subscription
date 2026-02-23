@@ -1,10 +1,9 @@
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
-import { startOAuthLogin } from "@/constants/oauth";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View, StyleSheet, Platform } from "react-native";
+import { ActivityIndicator, Pressable, Text, View, StyleSheet } from "react-native";
 import { useAuth } from "@/hooks/use-auth";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import * as Api from "@/lib/_core/api";
@@ -13,24 +12,14 @@ import * as Auth from "@/lib/_core/auth";
 export default function LoginScreen() {
   const colors = useColors();
   const { isAuthenticated, loading, refresh } = useAuth();
-  const [loggingIn, setLoggingIn] = useState(false);
-  const [guestLoading, setGuestLoading] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
 
-  const handleLogin = useCallback(async () => {
-    setLoggingIn(true);
-    try {
-      await startOAuthLogin();
-    } catch {
-      setLoggingIn(false);
-    }
-  }, []);
-
-  const handleGuestLogin = useCallback(async () => {
-    setGuestLoading(true);
+  const handleSignIn = useCallback(async () => {
+    setSigningIn(true);
     try {
       const result = await Api.guestLogin();
       if (result) {
-        // Store the session token (works on both web and native now)
+        // Store the session token
         await Auth.setSessionToken(result.sessionToken);
         // Store user info
         if (result.user) {
@@ -48,11 +37,11 @@ export default function LoginScreen() {
         await refresh();
         router.replace("/(tabs)");
       } else {
-        setGuestLoading(false);
+        setSigningIn(false);
       }
     } catch (err) {
-      console.error("[Login] Guest login error:", err);
-      setGuestLoading(false);
+      console.error("[Login] Sign in error:", err);
+      setSigningIn(false);
     }
   }, [refresh]);
 
@@ -103,43 +92,24 @@ export default function LoginScreen() {
 
         <View style={styles.bottomSection}>
           <Pressable
-            onPress={handleLogin}
-            disabled={loggingIn || guestLoading}
+            onPress={handleSignIn}
+            disabled={signingIn}
             style={({ pressed }) => [
-              styles.loginButton,
+              styles.signInButton,
               { backgroundColor: colors.accent },
               pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
-              (loggingIn || guestLoading) && { opacity: 0.6 },
+              signingIn && { opacity: 0.6 },
             ]}
           >
-            {loggingIn ? (
+            {signingIn ? (
               <ActivityIndicator color="#1B2444" />
             ) : (
-              <Text style={styles.loginButtonText}>Sign In to Get Started</Text>
-            )}
-          </Pressable>
-
-          <Pressable
-            onPress={handleGuestLogin}
-            disabled={loggingIn || guestLoading}
-            style={({ pressed }) => [
-              styles.guestButton,
-              { backgroundColor: 'transparent', borderColor: colors.accent },
-              pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
-              (loggingIn || guestLoading) && { opacity: 0.6 },
-            ]}
-          >
-            {guestLoading ? (
-              <ActivityIndicator color={colors.accent} />
-            ) : (
-              <Text style={[styles.guestButtonText, { color: colors.accent }]}>
-                Continue as Guest (Demo)
-              </Text>
+              <Text style={styles.signInButtonText}>Get Started</Text>
             )}
           </Pressable>
 
           <Text style={[styles.termsText, { color: colors.muted }]}>
-            By signing in, you agree to our Terms of Service and Privacy Policy
+            By continuing, you agree to our Terms of Service and Privacy Policy
           </Text>
         </View>
       </View>
@@ -159,9 +129,7 @@ const styles = StyleSheet.create({
   featureIcon: { width: 44, height: 44, borderRadius: 12, justifyContent: "center", alignItems: "center" },
   featureText: { fontSize: 15, flex: 1, lineHeight: 22 },
   bottomSection: { paddingBottom: 20, gap: 12 },
-  loginButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
-  loginButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
-  guestButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
-  guestButtonText: { fontSize: 17, fontWeight: "700" },
+  signInButton: { height: 56, borderRadius: 16, justifyContent: "center", alignItems: "center" },
+  signInButtonText: { color: "#1B2444", fontSize: 17, fontWeight: "700" },
   termsText: { fontSize: 12, textAlign: "center", lineHeight: 18 },
 });

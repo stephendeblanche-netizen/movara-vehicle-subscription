@@ -5,6 +5,8 @@ import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { router } from "expo-router";
+import * as Api from "@/lib/_core/api";
+import * as Auth from "@/lib/_core/auth";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -66,7 +68,7 @@ function showAlert(title: string, message: string) {
 
 export default function DocumentsManagementScreen() {
   const colors = useColors();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, refresh } = useAuth();
   const docsQuery = trpc.documents.list.useQuery(undefined, { enabled: isAuthenticated });
   const appQuery = trpc.applications.get.useQuery(undefined, { enabled: isAuthenticated });
   const uploadMutation = trpc.documents.upload.useMutation();
@@ -172,11 +174,26 @@ export default function DocumentsManagementScreen() {
           <IconSymbol name="doc.fill" size={48} color={colors.muted} />
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Sign in to manage documents</Text>
           <TouchableOpacity
-            onPress={() => router.push("/login")}
+            onPress={async () => {
+              try {
+                const result = await Api.guestLogin();
+                if (result) {
+                  await Auth.setSessionToken(result.sessionToken);
+                  if (result.user) {
+                    await Auth.setUserInfo({
+                      id: result.user.id, openId: result.user.openId, name: result.user.name,
+                      email: result.user.email, loginMethod: result.user.loginMethod,
+                      lastSignedIn: new Date(result.user.lastSignedIn || Date.now()),
+                    });
+                  }
+                  refresh();
+                }
+              } catch (e) { console.error(e); }
+            }}
             activeOpacity={0.8}
             style={[styles.ctaBtn, { backgroundColor: colors.accent }]}
           >
-            <Text style={styles.ctaBtnText}>Sign In</Text>
+            <Text style={styles.ctaBtnText}>Get Started</Text>
           </TouchableOpacity>
         </View>
       </ScreenContainer>

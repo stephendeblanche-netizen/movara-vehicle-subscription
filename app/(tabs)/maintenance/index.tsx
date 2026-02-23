@@ -5,6 +5,8 @@ import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { router } from "expo-router";
+import * as Api from "@/lib/_core/api";
+import * as Auth from "@/lib/_core/auth";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -39,7 +41,7 @@ const STATUS_STYLE: Record<string, { label: string; bg: string; fg: string }> = 
 
 export default function MaintenanceScreen() {
   const colors = useColors();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, refresh } = useAuth();
   const maintenanceQuery = trpc.maintenance.list.useQuery(undefined, { enabled: isAuthenticated });
   const subQuery = trpc.subscriptions.getActive.useQuery(undefined, { enabled: isAuthenticated });
   const createMutation = trpc.maintenance.create.useMutation();
@@ -82,6 +84,25 @@ export default function MaintenanceScreen() {
     );
   }
 
+  const [signingIn, setSigningIn] = useState(false);
+  const handleSignIn = useCallback(async () => {
+    setSigningIn(true);
+    try {
+      const result = await Api.guestLogin();
+      if (result) {
+        await Auth.setSessionToken(result.sessionToken);
+        if (result.user) {
+          await Auth.setUserInfo({
+            id: result.user.id, openId: result.user.openId, name: result.user.name,
+            email: result.user.email, loginMethod: result.user.loginMethod,
+            lastSignedIn: new Date(result.user.lastSignedIn || Date.now()),
+          });
+        }
+        refresh();
+      } else { setSigningIn(false); }
+    } catch { setSigningIn(false); }
+  }, [refresh]);
+
   if (!isAuthenticated) {
     return (
       <ScreenContainer className="p-6">
@@ -89,10 +110,11 @@ export default function MaintenanceScreen() {
           <IconSymbol name="wrench.fill" size={48} color={colors.muted} />
           <Text style={[styles.emptyTitle, { color: colors.foreground }]}>Sign in to manage service</Text>
           <Pressable
-            onPress={() => router.push("/login")}
-            style={({ pressed }) => [styles.ctaBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.9 }]}
+            onPress={handleSignIn}
+            disabled={signingIn}
+            style={({ pressed }) => [styles.ctaBtn, { backgroundColor: colors.accent }, pressed && { opacity: 0.9 }, signingIn && { opacity: 0.6 }]}
           >
-            <Text style={styles.ctaBtnText}>Sign In</Text>
+            {signingIn ? <ActivityIndicator color="#1B2444" /> : <Text style={styles.ctaBtnText}>Get Started</Text>}
           </Pressable>
         </View>
       </ScreenContainer>

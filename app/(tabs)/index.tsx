@@ -153,29 +153,19 @@ export default function HomeScreen() {
             Your road to mobility starts here. Insurance, maintenance and repairs all included in your monthly subscription.
           </Text>
           <Pressable
-            onPress={() => router.push("/login")}
-            style={({ pressed }) => [
-              styles.ctaButton,
-              { backgroundColor: colors.accent },
-              pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
-            ]}
-          >
-            <Text style={styles.ctaButtonText}>Sign In to Apply</Text>
-          </Pressable>
-          <Pressable
             onPress={handleGuestLogin}
             disabled={guestLoading}
             style={({ pressed }) => [
-              styles.guestButton,
-              { borderColor: colors.accent },
+              styles.ctaButton,
+              { backgroundColor: colors.accent },
               pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
               guestLoading && { opacity: 0.6 },
             ]}
           >
             {guestLoading ? (
-              <ActivityIndicator color={colors.accent} />
+              <ActivityIndicator color="#1B2444" />
             ) : (
-              <Text style={[styles.guestButtonText, { color: colors.accent }]}>Continue as Guest (Demo)</Text>
+              <Text style={styles.ctaButtonText}>Get Started</Text>
             )}
           </Pressable>
         </View>
