@@ -230,7 +230,7 @@ export default function MoreScreen() {
               </View>
             ) : (
               <>
-                {docs.map((doc) => (
+                {docs.map((doc: any) => (
                   <View key={doc.id} style={[styles.docCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     <IconSymbol name="doc.fill" size={24} color={colors.accent} />
                     <View style={{ flex: 1 }}>
@@ -269,7 +269,7 @@ export default function MoreScreen() {
                 </Text>
               </View>
             ) : (
-              tickets.map((ticket) => {
+              tickets.map((ticket: any) => {
                 const status = TICKET_STATUS[ticket.status] || TICKET_STATUS.open;
                 return (
                   <View key={ticket.id} style={[styles.ticketCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>

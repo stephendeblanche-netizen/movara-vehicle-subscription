@@ -81,7 +81,7 @@ export default function DocumentsManagementScreen() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
 
   const getDocsForType = (type: DocType) =>
-    docs.filter((d) => d.type === type);
+    docs.filter((d: any) => d.type === type);
 
   const pickAndUpload = useCallback(
     async (docType: DocType) => {
@@ -254,7 +254,7 @@ export default function DocumentsManagementScreen() {
                 </View>
 
                 {/* Existing uploaded documents */}
-                {typeDocs.map((doc) => (
+                {typeDocs.map((doc: any) => (
                   <View key={doc.id} style={[styles.fileRow, { borderTopColor: colors.border }]}>
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.fileName, { color: colors.foreground }]} numberOfLines={1}>

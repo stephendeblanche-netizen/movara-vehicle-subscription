@@ -123,7 +123,7 @@ export default function MaintenanceScreen() {
 
   const sections = [
     { key: "header", type: "header" as const },
-    ...requests.map((r) => ({ key: `req-${r.id}`, type: "request" as const, data: r })),
+    ...requests.map((r: any) => ({ key: `req-${r.id}`, type: "request" as const, data: r })),
     ...(requests.length === 0 ? [{ key: "empty", type: "empty" as const }] : []),
   ];
 

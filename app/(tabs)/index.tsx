@@ -175,7 +175,7 @@ export default function HomeScreen() {
 
   const sub = subscriptionQuery.data;
   const applications = applicationsQuery.data ?? [];
-  const activeApplications = applications.filter((a) => a.status !== "cancelled");
+  const activeApplications = applications.filter((a: any) => a.status !== "cancelled");
   const hasSubscription = !!sub;
 
   const quickActions = [
@@ -192,12 +192,12 @@ export default function HomeScreen() {
   const sections = [
     { key: "header" },
     ...(hasSubscription ? [{ key: "subscription" }] : []),
-    ...activeApplications.map((a) => ({ key: `app_${a.id}`, appData: a })),
+    ...activeApplications.map((a: any) => ({ key: `app_${a.id}`, appData: a })),
     { key: "new_application" },
     { key: "quick_actions" },
     ...(hasSubscription ? [{ key: "progress" }] : []),
-    ...(applications.filter((a) => a.status === "cancelled").length > 0 ? [{ key: "cancelled_header" }] : []),
-    ...applications.filter((a) => a.status === "cancelled").map((a) => ({ key: `cancelled_${a.id}`, appData: a })),
+    ...(applications.filter((a: any) => a.status === "cancelled").length > 0 ? [{ key: "cancelled_header" }] : []),
+    ...applications.filter((a: any) => a.status === "cancelled").map((a: any) => ({ key: `cancelled_${a.id}`, appData: a })),
   ];
 
   return (

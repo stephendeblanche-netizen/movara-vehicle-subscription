@@ -85,13 +85,13 @@ export default function PaymentsScreen() {
     );
   }
 
-  const totalPaid = payments.filter((p) => p.status === "paid").reduce((sum, p) => sum + Number(p.amount), 0);
-  const totalDue = payments.filter((p) => p.status !== "paid").reduce((sum, p) => sum + Number(p.amount), 0);
+  const totalPaid = payments.filter((p: any) => p.status === "paid").reduce((sum: number, p: any) => sum + Number(p.amount), 0);
+  const totalDue = payments.filter((p: any) => p.status !== "paid").reduce((sum: number, p: any) => sum + Number(p.amount), 0);
 
   const sections = [
     { key: "header", type: "header" as const },
     ...(sub ? [{ key: "summary", type: "summary" as const }] : []),
-    ...payments.map((p) => ({ key: `payment-${p.id}`, type: "payment" as const, data: p })),
+    ...payments.map((p: any) => ({ key: `payment-${p.id}`, type: "payment" as const, data: p })),
     ...(payments.length === 0 ? [{ key: "empty", type: "empty" as const }] : []),
   ];
 

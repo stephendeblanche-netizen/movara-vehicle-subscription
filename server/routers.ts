@@ -119,7 +119,7 @@ export const appRouter = router({
       .input(z.object({ paymentId: z.number() }))
       .mutation(async ({ input, ctx }) => {
         const userPayments = await db.getPaymentsByUser(ctx.user.id);
-        const p = userPayments.find((x) => x.id === input.paymentId);
+        const p = userPayments.find((x: any) => x.id === input.paymentId);
         if (!p) throw new Error("Payment not found");
         await db.markPaymentPaid(input.paymentId);
         return { success: true };
@@ -158,7 +158,7 @@ export const appRouter = router({
       .input(z.object({ applicationId: z.number() }))
       .query(async ({ input, ctx }) => {
         const docs = await db.getDocumentsByUser(ctx.user.id);
-        return docs.filter((d) => d.applicationId === input.applicationId);
+        return docs.filter((d: any) => d.applicationId === input.applicationId);
       }),
     upload: protectedProcedure
       .input(z.object({

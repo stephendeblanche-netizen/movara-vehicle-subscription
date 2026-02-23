@@ -35,15 +35,15 @@ export default function VehicleSelectScreen() {
   const [filter, setFilter] = useState<string>("all");
 
   const vehicles = vehiclesQuery.data ?? [];
-  const categories = ["all", ...Array.from(new Set(vehicles.map((v) => v.category)))];
-  const filtered = filter === "all" ? vehicles : vehicles.filter((v) => v.category === filter);
+  const categories: string[] = ["all", ...(Array.from(new Set(vehicles.map((v: any) => v.category))) as string[])];
+  const filtered = filter === "all" ? vehicles : vehicles.filter((v: any) => v.category === filter);
 
   const handleSelect = useCallback(
     async (vehicleId: number) => {
       if (!appId) return;
       setSelectedId(vehicleId);
       try {
-        const vehicle = vehicles.find((v) => v.id === vehicleId);
+        const vehicle = vehicles.find((v: any) => v.id === vehicleId);
         await updateMutation.mutateAsync({
           applicationId: appId,
           step: "vehicle",
@@ -79,12 +79,12 @@ export default function VehicleSelectScreen() {
         <FlatList
           horizontal
           data={categories}
-          keyExtractor={(item) => item}
+          keyExtractor={(item: string) => item}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterRow}
           renderItem={({ item }) => (
             <Pressable
-              onPress={() => setFilter(item)}
+              onPress={() => setFilter(item as string)}
               style={({ pressed }) => [
                 styles.filterChip,
                 {
@@ -95,7 +95,7 @@ export default function VehicleSelectScreen() {
               ]}
             >
               <Text style={[styles.filterText, { color: filter === item ? "#1B2444" : colors.foreground }]}>
-                {item === "all" ? "All" : item.charAt(0).toUpperCase() + item.slice(1)}
+                {(item as string) === "all" ? "All" : (item as string).charAt(0).toUpperCase() + (item as string).slice(1)}
               </Text>
             </Pressable>
           )}
