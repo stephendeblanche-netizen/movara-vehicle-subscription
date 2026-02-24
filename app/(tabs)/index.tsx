@@ -37,7 +37,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 
 export default function HomeScreen() {
   const colors = useColors();
-  const { user, isAuthenticated, loading: authLoading, refresh } = useAuth();
+  const { user, isAuthenticated, loading: authLoading, refresh, logout } = useAuth();
   const utils = trpc.useUtils();
 
   const subscriptionQuery = trpc.subscriptions.getActive.useQuery(undefined, {
@@ -56,6 +56,7 @@ export default function HomeScreen() {
   const [guestLoading, setGuestLoading] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<{ id: number; ref: string } | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
 
   const handleGuestLogin = useCallback(async () => {
     setGuestLoading(true);
@@ -168,7 +169,84 @@ export default function HomeScreen() {
               <Text style={styles.ctaButtonText}>Get Started</Text>
             )}
           </Pressable>
+
+          <Pressable
+            onPress={() => setShowHowItWorks(true)}
+            style={({ pressed }) => [
+              styles.howItWorksButton,
+              { borderColor: colors.accent },
+              pressed && { transform: [{ scale: 0.97 }], opacity: 0.8 },
+            ]}
+          >
+            <IconSymbol name="info.circle.fill" size={20} color={colors.accent} />
+            <Text style={[styles.howItWorksButtonText, { color: colors.accent }]}>How It Works</Text>
+          </Pressable>
         </View>
+
+        {/* How It Works Modal */}
+        <Modal
+          visible={showHowItWorks}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowHowItWorks(false)}
+        >
+          <Pressable
+            style={styles.modalOverlay}
+            onPress={() => setShowHowItWorks(false)}
+          >
+            <Pressable
+              style={[styles.howItWorksModal, { backgroundColor: "#1B2444", borderColor: colors.accent + "40" }]}
+              onPress={() => {}}
+            >
+              <Text style={[styles.howItWorksTitle, { color: colors.accent }]}>How It Works</Text>
+
+              <View style={styles.howItWorksStep}>
+                <View style={[styles.stepNumber, { backgroundColor: colors.accent }]}>
+                  <Text style={styles.stepNumberText}>1</Text>
+                </View>
+                <Text style={styles.howItWorksText}>
+                  Rent a new vehicle for 36 months — select from our range of quality vehicles.
+                </Text>
+              </View>
+
+              <View style={styles.howItWorksStep}>
+                <View style={[styles.stepNumber, { backgroundColor: colors.accent }]}>
+                  <Text style={styles.stepNumberText}>2</Text>
+                </View>
+                <Text style={styles.howItWorksText}>
+                  Pay a deposit up front and a single monthly instalment that covers your vehicle subscription, insurance, repairs and maintenance.
+                </Text>
+              </View>
+
+              <View style={styles.howItWorksStep}>
+                <View style={[styles.stepNumber, { backgroundColor: colors.accent }]}>
+                  <Text style={styles.stepNumberText}>3</Text>
+                </View>
+                <Text style={styles.howItWorksText}>
+                  At the end of 36 months, you can either return the vehicle, purchase it outright from Movara (we will guarantee your purchase price up front) or extend your rental period for a further 24 months (no second deposit required).
+                </Text>
+              </View>
+
+              <View style={[styles.mileageNote, { backgroundColor: colors.accent + "15", borderColor: colors.accent + "30" }]}>
+                <IconSymbol name="info.circle.fill" size={18} color={colors.accent} />
+                <Text style={[styles.mileageText, { color: colors.accent }]}>
+                  Mileage restrictions apply — 2 500 km's per month
+                </Text>
+              </View>
+
+              <Pressable
+                onPress={() => setShowHowItWorks(false)}
+                style={({ pressed }) => [
+                  styles.howItWorksCloseBtn,
+                  { backgroundColor: colors.accent },
+                  pressed && { opacity: 0.9 },
+                ]}
+              >
+                <Text style={styles.howItWorksCloseBtnText}>Got It</Text>
+              </Pressable>
+            </Pressable>
+          </Pressable>
+        </Modal>
       </ScreenContainer>
     );
   }
@@ -198,6 +276,7 @@ export default function HomeScreen() {
     ...(hasSubscription ? [{ key: "progress" }] : []),
     ...(applications.filter((a: any) => a.status === "cancelled").length > 0 ? [{ key: "cancelled_header" }] : []),
     ...applications.filter((a: any) => a.status === "cancelled").map((a: any) => ({ key: `cancelled_${a.id}`, appData: a })),
+    { key: "sign_out" },
   ];
 
   return (
@@ -395,6 +474,23 @@ export default function HomeScreen() {
             );
           }
 
+          if (item.key === "sign_out") {
+            return (
+              <View style={{ alignItems: "center", marginTop: 8 }}>
+                <Pressable
+                  onPress={logout}
+                  style={({ pressed }) => [
+                    styles.signOutButton,
+                    pressed && { opacity: 0.7 },
+                  ]}
+                >
+                  <IconSymbol name="arrow.backward" size={18} color={colors.muted} />
+                  <Text style={[styles.signOutButtonText, { color: colors.muted }]}>Sign Out</Text>
+                </Pressable>
+              </View>
+            );
+          }
+
           // Cancelled application cards
           if (item.key.startsWith("cancelled_") && (item as any).appData) {
             const appData = (item as any).appData;
@@ -529,4 +625,18 @@ const styles = StyleSheet.create({
   modalCancelText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   modalKeepBtn: { height: 48, borderRadius: 14, justifyContent: "center", alignItems: "center", borderWidth: 1.5 },
   modalKeepText: { fontSize: 16, fontWeight: "600" },
+  howItWorksButton: { marginTop: 16, height: 50, paddingHorizontal: 28, borderRadius: 16, justifyContent: "center", alignItems: "center", borderWidth: 1.5, flexDirection: "row", gap: 8 },
+  howItWorksButtonText: { fontSize: 16, fontWeight: "700" },
+  signOutButton: { marginTop: 12, height: 44, paddingHorizontal: 24, borderRadius: 12, justifyContent: "center", alignItems: "center", flexDirection: "row", gap: 8 },
+  signOutButtonText: { fontSize: 14, fontWeight: "600" },
+  howItWorksModal: { borderRadius: 24, padding: 28, width: "100%", maxWidth: 400, borderWidth: 1, shadowColor: "#000", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 16, elevation: 10 },
+  howItWorksTitle: { fontSize: 24, fontWeight: "800", textAlign: "center", marginBottom: 20 },
+  howItWorksStep: { flexDirection: "row", alignItems: "flex-start", gap: 14, marginBottom: 18 },
+  stepNumber: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center", marginTop: 2 },
+  stepNumberText: { color: "#1B2444", fontSize: 14, fontWeight: "800" },
+  howItWorksText: { flex: 1, fontSize: 14, color: "rgba(255,255,255,0.85)", lineHeight: 21 },
+  mileageNote: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 12, borderWidth: 1, marginTop: 4, marginBottom: 20 },
+  mileageText: { flex: 1, fontSize: 13, fontWeight: "600", lineHeight: 18 },
+  howItWorksCloseBtn: { height: 48, borderRadius: 14, justifyContent: "center", alignItems: "center", width: "100%" },
+  howItWorksCloseBtnText: { color: "#1B2444", fontSize: 16, fontWeight: "700" },
 });

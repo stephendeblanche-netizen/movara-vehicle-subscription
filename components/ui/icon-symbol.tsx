@@ -38,6 +38,8 @@ const MAPPING = {
   "exclamationmark.triangle.fill": "warning",
   "arrow.up.doc.fill": "upload-file",
   "trash.fill": "delete",
+  "info.circle.fill": "info",
+  "arrow.backward": "logout",
 } as IconMapping;
 
 /**

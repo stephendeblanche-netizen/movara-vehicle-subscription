@@ -145,3 +145,9 @@
 - [x] Auto-populate date of birth from SA ID number
 - [x] Create SA ID number parser utility (lib/sa-id.ts) with Luhn checksum validation
 - [x] Add SA ID parser unit tests (11 tests)
+- [ ] Fix preview not working (third report)
+- [x] Fix preview not loading (fourth report — server restart resolved it, no code issue)
+
+## New Features (Feb 24)
+- [x] Add "How It Works" button to home screen with subscription detail overlay
+- [x] Add button to return back to the login screen from home
