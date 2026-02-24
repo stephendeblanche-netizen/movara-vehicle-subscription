@@ -151,3 +151,5 @@
 ## New Features (Feb 24)
 - [x] Add "How It Works" button to home screen with subscription detail overlay
 - [x] Add button to return back to the login screen from home
+- [x] Clear old subscription applications from the database
+- [x] Permanently fix preview not loading (fifth report — rewrote manus-runtime with robust broadcast to parent+top, dual message formats, 60s retry with ACK, SSR-safe guards)

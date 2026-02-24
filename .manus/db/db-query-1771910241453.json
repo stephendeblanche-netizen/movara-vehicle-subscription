@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM documents; DELETE FROM support_tickets; DELETE FROM maintenance_requests; DELETE FROM payments; DELETE FROM subscriptions; DELETE FROM vehicle_applications;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute DELETE FROM documents; DELETE FROM support_tickets; DELETE FROM maintenance_requests; DELETE FROM payments; DELETE FROM subscriptions; DELETE FROM vehicle_applications;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 73
+}

@@ -20,6 +20,12 @@ import { trpc, createTRPCClient } from "@/lib/trpc";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-runtime";
 import { ErrorBoundary } from "@/components/error-boundary";
 
+// Fire ready signal at module load time (before React mounts) for earliest possible detection
+// Guard against SSR where window is not defined
+if (typeof window !== "undefined") {
+  initManusRuntime();
+}
+
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
 
@@ -34,6 +40,7 @@ export default function RootLayout() {
   const [insets, setInsets] = useState<EdgeInsets>(initialInsets);
   const [frame, setFrame] = useState<Rect>(initialFrame);
 
+  // Also call in useEffect as a safety net after React mount
   useEffect(() => {
     initManusRuntime();
   }, []);

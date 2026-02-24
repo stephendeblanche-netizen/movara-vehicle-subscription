@@ -33,8 +33,12 @@ interface SpacePreviewerMessage {
   };
 }
 
+function isWeb(): boolean {
+  return Platform.OS === "web";
+}
+
 function isInIframe(): boolean {
-  if (Platform.OS !== "web") return false;
+  if (!isWeb()) return false;
   try {
     return window.self !== window.top;
   } catch {
@@ -42,23 +46,84 @@ function isInIframe(): boolean {
   }
 }
 
-function isWeb(): boolean {
-  return Platform.OS === "web";
-}
+/**
+ * Broadcast the ready signal to all possible parent targets using multiple message formats.
+ * This handles cases where:
+ * - The app is in a nested iframe (window.parent !== window.top)
+ * - The container expects a different message format
+ * - The container expects the simplified (unwrapped) message
+ */
+function broadcastReady(): void {
+  if (!isWeb()) return;
 
-function sendToParent(type: MessageType, payload: Record<string, unknown> = {}): void {
-  // NOTE: Validate parent origin if we need to transfer sensitive data
-  if (!isWeb() || !isInIframe()) return;
-
-  const message: SpacePreviewerMessage = {
+  // Wrapped message (SpacePreviewerChannel envelope)
+  const wrappedMessage: SpacePreviewerMessage = {
     type: "SpacePreviewerChannel",
-    payload: { type, from: "content", to: "container", payload },
+    payload: {
+      type: "appDevServerReady",
+      from: "content",
+      to: "container",
+      payload: {},
+    },
   };
-  window.parent.postMessage(message, "*");
-  log(`Sent to parent: ${type}`);
+
+  // Simplified message (flat format in case container expects this)
+  const simpleMessage = { type: "appDevServerReady" };
+
+  const targets: Window[] = [];
+
+  // Always try window.parent
+  try {
+    if (window.parent && window.parent !== window.self) {
+      targets.push(window.parent);
+    }
+  } catch {
+    // Cross-origin parent - can't access but can still postMessage
+    try {
+      targets.push(window.parent);
+    } catch {
+      // Completely blocked
+    }
+  }
+
+  // Also try window.top if it's different from parent (nested iframe case)
+  try {
+    if (window.top && window.top !== window.parent && window.top !== window.self) {
+      targets.push(window.top);
+    }
+  } catch {
+    // Cross-origin top - try anyway
+    try {
+      if (window.top) targets.push(window.top);
+    } catch {
+      // Completely blocked
+    }
+  }
+
+  // If no targets found but we're on web, try parent anyway
+  if (targets.length === 0) {
+    try {
+      targets.push(window.parent);
+    } catch {
+      // Nothing we can do
+    }
+  }
+
+  for (const target of targets) {
+    try {
+      target.postMessage(wrappedMessage, "*");
+      target.postMessage(simpleMessage, "*");
+    } catch (e) {
+      log(`Failed to postMessage to target: ${e}`);
+    }
+  }
+
+  log(`Broadcast appDevServerReady to ${targets.length} target(s)`);
 }
 
 let initialized = false;
+let ackReceived = false;
+let retryInterval: ReturnType<typeof setInterval> | null = null;
 let safeAreaCallback: SafeAreaCallback | null = null;
 
 function isValidInsets(payload: Record<string, unknown>): payload is SafeAreaInsets {
@@ -71,12 +136,19 @@ function isValidInsets(payload: Record<string, unknown>): payload is SafeAreaIns
 }
 
 function handleMessage(event: MessageEvent<unknown>): void {
-  // NOTE: Validate event.origin if we need to transfer sensitive data
   const data = event.data as SpacePreviewerMessage | undefined;
   if (!data || data.type !== "SpacePreviewerChannel") return;
 
   const { payload } = data;
   if (!payload || payload.to !== "content") return;
+
+  // Treat any message from container as implicit ACK
+  ackReceived = true;
+  if (retryInterval) {
+    clearInterval(retryInterval);
+    retryInterval = null;
+    log("Received message from container - stopped retry interval");
+  }
 
   if (payload.type === "setSafeAreaInsets" && isValidInsets(payload.payload) && safeAreaCallback) {
     const insets = payload.payload;
@@ -102,28 +174,54 @@ export function subscribeSafeAreaInsets(callback: SafeAreaCallback): () => void 
 
 /**
  * Initialize Manus Runtime - notifies parent that app is ready.
- * Sends the ready signal multiple times with delays to handle race conditions
- * where the parent container may not be listening when the first signal is sent.
+ * Uses aggressive retry strategy:
+ * - Immediate send
+ * - Rapid retries in first 5 seconds (100ms, 300ms, 600ms, 1s, 2s, 3s, 4s, 5s)
+ * - Then every 2 seconds for up to 60 seconds
+ * - Also sends on requestAnimationFrame for post-paint timing
+ * - Stops retrying once an ACK (any message from container) is received
  */
 export function initManusRuntime(): void {
-  if (!isWeb() || !isInIframe()) return;
+  if (typeof window === "undefined") return;
+  if (!isWeb()) return;
   if (initialized) return;
   initialized = true;
 
-  log("initManusRuntime called");
+  log(`initManusRuntime called - isInIframe: ${isInIframe()}, href: ${window.location.href}`);
   window.addEventListener("message", handleMessage);
 
-  // Send ready signal immediately
-  sendToParent("appDevServerReady", {});
+  // Send immediately
+  broadcastReady();
 
-  // Retry sending ready signal several times to handle race conditions
-  // The parent container may not be ready to receive the message immediately
-  const retryDelays = [100, 300, 600, 1000, 2000, 4000];
-  retryDelays.forEach((delay) => {
+  // Send after first paint
+  requestAnimationFrame(() => {
+    broadcastReady();
+  });
+
+  // Rapid retries in first 5 seconds
+  const rapidDelays = [100, 300, 600, 1000, 1500, 2000, 3000, 4000, 5000];
+  rapidDelays.forEach((delay) => {
     setTimeout(() => {
-      sendToParent("appDevServerReady", {});
+      if (!ackReceived) broadcastReady();
     }, delay);
   });
+
+  // Long-running interval retry every 2 seconds for up to 60 seconds
+  let elapsed = 0;
+  retryInterval = setInterval(() => {
+    elapsed += 2000;
+    if (ackReceived || elapsed > 60000) {
+      if (retryInterval) {
+        clearInterval(retryInterval);
+        retryInterval = null;
+      }
+      if (!ackReceived) {
+        log("Stopped retrying after 60 seconds without ACK");
+      }
+      return;
+    }
+    broadcastReady();
+  }, 2000);
 }
 
 /**

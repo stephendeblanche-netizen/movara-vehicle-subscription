@@ -1,0 +1,82 @@
+{
+  "query": "SELECT id, referenceNumber, status, firstName, lastName, createdAt FROM vehicle_applications ORDER BY id;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute SELECT id, referenceNumber, status, firstName, lastName, createdAt FROM vehicle_applications ORDER BY id;",
+  "rows": [
+    {
+      "id": "1",
+      "referenceNumber": "DS6HN8MPHQ",
+      "status": "cancelled",
+      "firstName": "Bill",
+      "lastName": "Thornton",
+      "createdAt": "2026-02-21 20:24:48"
+    },
+    {
+      "id": "30001",
+      "referenceNumber": "MVGYPEUY9Z",
+      "status": "cancelled",
+      "firstName": "Steve",
+      "lastName": "De Blanche ",
+      "createdAt": "2026-02-22 06:39:51"
+    },
+    {
+      "id": "60001",
+      "referenceNumber": "MV9GUP4WEL",
+      "status": "cancelled",
+      "firstName": "Stephen",
+      "lastName": "De Blanche ",
+      "createdAt": "2026-02-22 07:59:14"
+    },
+    {
+      "id": "90001",
+      "referenceNumber": "MVH32X4N5C",
+      "status": "cancelled",
+      "firstName": "Ffgg",
+      "lastName": "Frgtt",
+      "createdAt": "2026-02-22 11:17:02"
+    },
+    {
+      "id": "120001",
+      "referenceNumber": "MVRSDCF9FP",
+      "status": "cancelled",
+      "firstName": "Stephen",
+      "lastName": "De Blanche",
+      "createdAt": "2026-02-23 06:53:34"
+    },
+    {
+      "id": "150001",
+      "referenceNumber": "MVUSPAQH67",
+      "status": "cancelled",
+      "firstName": "Stephen",
+      "lastName": "de Blanche",
+      "createdAt": "2026-02-23 10:25:17"
+    },
+    {
+      "id": "180001",
+      "referenceNumber": "MV8AKCZGCD",
+      "status": "cancelled",
+      "firstName": "Ruben",
+      "lastName": "Moggee",
+      "createdAt": "2026-02-23 11:52:57"
+    },
+    {
+      "id": "210001",
+      "referenceNumber": "MVEL3Z7CRW",
+      "status": "cancelled",
+      "firstName": "NULL",
+      "lastName": "NULL",
+      "createdAt": "2026-02-23 13:32:42"
+    },
+    {
+      "id": "240001",
+      "referenceNumber": "MVCUAALFU5",
+      "status": "cancelled",
+      "firstName": "Steve ",
+      "lastName": "De Blanche ",
+      "createdAt": "2026-02-23 15:20:09"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\treferenceNumber\tstatus\tfirstName\tlastName\tcreatedAt\n1\tDS6HN8MPHQ\tcancelled\tBill\tThornton\t2026-02-21 20:24:48\n30001\tMVGYPEUY9Z\tcancelled\tSteve\tDe Blanche \t2026-02-22 06:39:51\n60001\tMV9GUP4WEL\tcancelled\tStephen\tDe Blanche \t2026-02-22 07:59:14\n90001\tMVH32X4N5C\tcancelled\tFfgg\tFrgtt\t2026-02-22 11:17:02\n120001\tMVRSDCF9FP\tcancelled\tStephen\tDe Blanche\t2026-02-23 06:53:34\n150001\tMVUSPAQH67\tcancelled\tStephen\tde Blanche\t2026-02-23 10:25:17\n180001\tMV8AKCZGCD\tcancelled\tRuben\tMoggee\t2026-02-23 11:52:57\n210001\tMVEL3Z7CRW\tcancelled\tNULL\tNULL\t2026-02-23 13:32:42\n240001\tMVCUAALFU5\tcancelled\tSteve \tDe Blanche \t2026-02-23 15:20:09\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

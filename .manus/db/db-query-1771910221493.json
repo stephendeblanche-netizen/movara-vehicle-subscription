@@ -1,0 +1,14 @@
+{
+  "query": "SELECT 'vehicle_applications' as tbl, COUNT(*) as cnt FROM vehicle_applications;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 36aZZxNLt1px5LT.root --database BstBSWwZWxUSe2tG8VE7TA --execute SELECT 'vehicle_applications' as tbl, COUNT(*) as cnt FROM vehicle_applications;",
+  "rows": [
+    {
+      "tbl": "vehicle_applications",
+      "cnt": "9"
+    }
+  ],
+  "messages": [],
+  "stdout": "tbl\tcnt\nvehicle_applications\t9\n",
+  "stderr": "",
+  "execution_time_ms": 67
+}
