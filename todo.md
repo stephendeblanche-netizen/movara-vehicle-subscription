@@ -153,3 +153,5 @@
 - [x] Add button to return back to the login screen from home
 - [x] Clear old subscription applications from the database
 - [x] Permanently fix preview not loading (fifth report — rewrote manus-runtime with robust broadcast to parent+top, dual message formats, 60s retry with ACK, SSR-safe guards)
+- [ ] Fix preview bug preventing app from running (sixth report)
+- [ ] Push project code to a GitHub repository
